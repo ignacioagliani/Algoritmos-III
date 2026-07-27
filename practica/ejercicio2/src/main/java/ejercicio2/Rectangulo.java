@@ -1,4 +1,4 @@
-package ejercicio2.example;
+package ejercicio2;
 
 public class Rectangulo {
     private final int alto;
