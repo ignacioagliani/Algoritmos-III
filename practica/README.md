@@ -18,11 +18,47 @@ ValueError: No hay suficiente agua para retirar esa cantidad.
 ValueError: No hay espacio suficiente para esa cantidad de agua.
 ```
 
+Diagrama UML:
+```mermaid
+classDiagram
+    class TanqueAgua {
+        -int maxCapacidad
+        -int ocupado
+        +TanqueAgua(capacidad int)
+        +agregarAgua(cantidadAgregar int) void
+        +sacarAgua(litrosSacar int) void
+        +cantidadAgua() int
+        +toString() String
+    }
+    class Main {
+        +main(args String[]) void
+    }
+    Main ..> TanqueAgua : usa
+```
+
 ## Ejercicio 2 [De Algo I]
 
 Implementar una clase Rectangulo que tenga los atributos ancho y alto.
 
 La clase debe tener métodos para calcular el area(), el perimetro() y un método es_cuadrado() que devuelva True si el rectángulo es un cuadrado.
+
+Diagrama UML:
+```mermaid
+classDiagram
+    class Rectangulo {
+        -int alto
+        -int ancho
+        +Rectangulo(alturaCuadrado int, anchoCuadrado int)
+        +area() int
+        +perimetro() int
+        +esCuadrado() boolean
+    }
+    class Main {
+        +main(args String[]) void
+    }
+    Main ..> Rectangulo : usa
+```
+
 
 ## Ejercicio 3 [De Algo I]
 
@@ -45,3 +81,32 @@ ValueError: Monto insuficiente para reservar un número.
 ```
 
 Nota: la función random.randint(a, b) devuelve un número entero al azar entre a y b, ambos inclusive.
+
+Diagrama UML:
+```mermaid
+classDiagram
+    class Rifa {
+        -List~Tupla~String,Integer~~ listaTuplas
+        -int recaudado
+        -int cantReservas
+        -int minRifa
+        +Rifa(entrada int)
+        +reservar(nombre String, reserva int) int
+        +totalRecaudado() int
+        +rifar() String
+    }
+    class Tupla~T,C~ {
+        -T nombre
+        -C valor
+        +Tupla(name T, value C)
+        +setNombre(nuevoNombre T) void
+        +setValor(nuevoValor C) void
+        +getNombre() void
+        +getValor() void
+    }
+    class Main {
+        +main() void
+    }
+    Rifa "1" *-- "0..*" Tupla : contiene
+    Main ..> Rifa : usa
+```

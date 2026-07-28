@@ -4,9 +4,9 @@ public class Rectangulo {
     private final int alto;
     private final int ancho;
 
-    public Rectangulo(int h, int w) {
-        this.alto = h;
-        this.ancho = w;
+    public Rectangulo(int alturaRectangulo, int anchoRectangulo) {
+        this.alto = alturaRectangulo;
+        this.ancho = anchoRectangulo;
     }
 
     public int area() {
@@ -17,7 +17,7 @@ public class Rectangulo {
         return (2 * this.ancho) + (2 * this.alto);
     }
 
-    public boolean es_cuadrado() {
+    public boolean esCuadrado() {
         return this.alto == this.ancho;
     }
 }

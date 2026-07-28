@@ -1,37 +1,38 @@
 package ejercicio3;
 
+import java.util.List;
 import java.util.Random;
 import java.util.ArrayList;
 
 public class Rifa {
-    private ArrayList<Tupla<String, Integer>> listaTupas;
+    private List<Tupla<String, Integer>> listaTuplas;
     private int recaudado = 0;
     private int cantReservas = 0;
-    private final int min_rifa;
+    private final int minRifa;
 
 
     public Rifa(int entrada) {
-        this.listaTupas = new ArrayList<>();
-        this.min_rifa = entrada;
+        this.listaTuplas = new ArrayList<>();
+        this.minRifa = entrada;
     }
 
-    public void reservar(String nombre, int reserva) {
-        if (reserva < min_rifa) {
+    public int reservar(String nombre, int reserva) {
+        if (reserva < minRifa) {
             throw new IllegalArgumentException("ValueError: Monto insuficiente para reservar un número.");
         }
         cantReservas++;
-        listaTupas.add(new Tupla(nombre, reserva));
+        listaTuplas.add(new Tupla<>(nombre, reserva));
         recaudado += reserva;
-        System.out.println(cantReservas);
+        return cantReservas;
     }
 
     public int totalRecaudado() {
         return this.recaudado;
     }
 
-    public void rifar() {
+    public String rifar() {
         Random rand = new Random();
         int enteroAleatorio = rand.nextInt(cantReservas);
-        System.out.printf("(%d, '%s')", enteroAleatorio+1, listaTupas.get(enteroAleatorio).nombre);
+        return "(" + (enteroAleatorio+1) + ", " + listaTuplas.get(enteroAleatorio).getNombre() + ")";
     }
 }

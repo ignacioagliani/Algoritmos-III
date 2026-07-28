@@ -1,12 +1,27 @@
 package ejercicio3;
 
 public class Tupla <T,C> {
-    public String nombre;
-    public Integer valor;
+    private T nombre;
+    private C valor;
 
-    public Tupla(String n, int v) {
-        this.nombre = n;
-        Integer aInt = v;
-        this.valor = aInt;
+    public Tupla(T name, C value) {
+        this.nombre = name;
+        this.valor = value;
+    }
+
+    public void setNombre(T nuevoNombre) {
+        this.nombre = nuevoNombre;
+    }
+
+    public void setValor(C nuevoValor) {
+        this.valor = nuevoValor;
+    }
+
+    public T getNombre() {
+        return this.nombre;
+    }
+
+    public C getValor() {
+        return this.valor;
     }
 }
