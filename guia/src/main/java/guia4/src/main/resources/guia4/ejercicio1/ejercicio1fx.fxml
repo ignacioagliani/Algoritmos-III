@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<Pane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="guia4.ejercicio1.Ejercicio1Controller">
+   <children>
+      <Button fx:id="handleSaludar" layoutX="270.0" layoutY="140.0" mnemonicParsing="false" onAction="#handleSaludar" text="Saludar" />
+      <TextArea fx:id="campoNombre" layoutX="191.0" layoutY="75.0" prefHeight="70" prefWidth="217.0">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </TextArea>
+      <Text layoutX="232.0" layoutY="53.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Pone tu nombre" wrappingWidth="139.3210220336914" />
+      <Label fx:id="labelSaludo" layoutX="279.0" layoutY="182.0" prefHeight="18.0" prefWidth="300.0" />
+   </children>
+</Pane>
