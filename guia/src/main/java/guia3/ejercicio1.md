@@ -19,16 +19,9 @@ public class Auto {
 
 Se violan:
 
-- DIP (Dependency Inversion Principle): las clases de alto nivel no deben depender de clases de bajo nivel; ambas deben depender de abstracciones; las abstracciones no deben depender de detalles; los detalles deben depender de las  abstracciones.
-
 - POLA (Principle of Least Astonishment): el método `mover` solo cambia el estado de `moviendo`. El nombre no describe el accionar de lo que realmente hace. Un nombre mejor es `cambiarEstadoMovimiento`.
 
 ```java
-public interface Movible {
-    public void cambiarEstadoMovimiento();
-    public boolean enMovimiento();
-}
-
 public class Auto implements Movible {
     private boolean moviendo;
 

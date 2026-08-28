@@ -13,7 +13,7 @@ que se pueda reutilizar entre ellos.
 No es una clase común, ya que si Figura fuera una clase concreta (no abstracta), se podría hacer new Figura() directamente,
 lo cual no tiene sentido, ya que el concepto figura es tan vago que no se podría calcular el área genericamente.
 
-Hay comportamiento polimorfico por inclusion en la linea 3, donde sese crea una instancia de ArrayList, la cual es una
+Hay comportamiento polimorfico por inclusion en la linea 3, donde se crea una instancia de ArrayList, la cual es una
 implementación de la interfaz List.
 Desde las líneas 4-6 hay polimorfisto por inclusion, ya que se instancian varias clases, las cuales implementan la misma interfaz.
 En la linea 12-13 hay polimorfismo por inclusion, debido a que en el ciclo for se hace una llamada al metodo area, el cual

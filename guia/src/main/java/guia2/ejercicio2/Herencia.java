@@ -21,7 +21,7 @@ public class Herencia<E> extends ArrayList<E> {
 
 /*
 Ventaja:
-    - Se puede reutilizar codigo..
+    - Se puede reutilizar codigo.
     - Permite aprobechar polimorfismo.
 
 Desventajas:

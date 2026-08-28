@@ -1,7 +1,7 @@
 package guia2.ejercicio2;
 
-// Composición es "tiene-un": ListaDuplicante contiene un ArrayList como atributo privado, y
-// expone solo los métodos que vos decidís.
+// Composición es "tiene-un": ListaDuplicante tiene un ArrayList como atributo privado, y
+// expone solo los métodos que yo decido.
 
 import java.util.ArrayList;
 
