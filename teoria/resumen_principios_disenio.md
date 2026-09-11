@@ -147,7 +147,7 @@ class Persona:
 Una clase debe conocer lo menos posible los atributos internos de la otra.
 
 ```python
-# Wrong, do it again (if you don't eat your meet, you can't have any pudding)
+# Wrong, do it again (if you don't eat your meat, you can't have any pudding)
 class ListaSupermercado:
     def devolver_lista(self):
         return self.lista
