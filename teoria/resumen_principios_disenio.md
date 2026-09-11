@@ -317,6 +317,65 @@ class Generala(JuegoDados)
 
 ## ISP: Interface Segregation Principle
 
+Los métodos de una clase no deben usar clases cuyos métodos no son usados por la clase que estamos implementando.
+
+
+```java
+// Mal: Valet usa Auto, pero no usa el método llenarTanque
+public class Auto {
+    public void conducir();
+    public void llevarTanque();
+}
+
+public class Valet {
+    public void estacionar(Auto auto) { auto.conducir(); }
+}
+
+// Bien
+public interface Conducible { conducir(); }
+public interface Naftero { llenarTanque(); }
+
+public class Auto implements Conducible, Naftero {
+    public void conducir() { ... };
+    public void llenarTanque() { ... };
+
+}
+
+public class Valet {
+    public void estacionar(Conducible conducible) {conducible.conducir(); }
+}
+
+public class EstacionServicio {
+    public void llenarTanque(Naftero naftero) { naftero.llenarTanque(); }
+}
+```
+
 ## DIP: Dependency Inversion Principle
 
+Se debe evitar que clases dependan de otras clases, usando abstracciones (interfaces).
+
+```java
+// Mal
+public class Auto {
+    public void conducir();
+}
+
+public class Valet {
+    public void estacionar(Auto auto) { auto.conducir(); }
+}
+
+// Bien
+public interface Conducible { conducir(); }
+
+public class Auto implements Conducible {
+    public void conducir();
+}
+
+public class Valet {
+    public void estacionar(Conducible conducible) {conducible.conducir(); }
+}
+```
+
 ## Preferir Composición sobre Herencia
+
+Evitar usar la herencia cuando se pueda, prefiriendo usar interfaces.
