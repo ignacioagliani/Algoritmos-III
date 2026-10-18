@@ -1,0 +1,333 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{a4paper, top=2cm, bottom=2cm, left=2.5cm, right=2.5cm}
+\usepackage{lmodern}
+\usepackage{titlesec}
+\usepackage[spanish]{babel}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}\setlength{\parindent}{0pt}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{cancel}
+\usepackage[most]{tcolorbox}
+\usepackage[normalem]{ulem}
+\usepackage{float}
+\usetikzlibrary{babel}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage{mathrsfs}
+\usepackage{eucal}
+\usepackage{amsthm}
+\usepackage{hyperref}
+\usepackage{pgfplots}
+\usepackage{menukeys}
+\usepackage{dsfont}
+\usepackage{tabularx}
+\usepackage{pgf-umlcd}
+\usepackage{listings}
+
+\newcommand{\inheritarrow}{\mathrel{\raisebox{0.5pt}{$\blacktriangleright$\hspace{-0.65em}}\longrightarrow}}
+\newcommand{\realizearrow}{\mathrel{\raisebox{0.5pt}{$\blacktriangleright$\hspace{-0.65em}}\dashrightarrow}}
+
+\lstset{
+  language=Java,
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  showstringspaces=false,
+  commentstyle=\color{gray},
+  keywordstyle=\color{blue},
+  stringstyle=\color{red},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  inputencoding=utf8,
+  extendedchars=true
+}
+
+\usetikzlibrary{decorations.pathreplacing, decorations.pathmorphing}
+\usetikzlibrary{patterns}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{angles,quotes}
+
+
+\begin{document}
+\section{Ejercicio de Programación Orientada a Objetos, Herencia y Polimorfismo}
+
+\subsection{Teoría}
+
+\subsubsection{Diagramas UML de Clases}
+
+\textbf{Asociación o ``tiene'' (flecha negra):}
+\begin{itemize}
+    \item Ejemplo: Profesor tiene Alumnos.
+    \item Profesor $\longrightarrow$ Alumnos
+    \item No indica información sobre ciclos de vida.
+\end{itemize}
+
+\textbf{Agregación o ``instancias tienen ciclos de vida independientes'' (rombo vacío con flecha sólida):}
+\begin{itemize}
+    \item Ejemplo: Club tiene Personas, pero los ciclos de vida son independientes.
+    \item Club $\diamond\!\longrightarrow$ Personas
+    \item Personas pueden existir sin que exista el Club y Club puede existir sin que existan Personas.
+    \item Otro ejemplo: tenemos un constructor de una clase JuegoApp que recibe por parametro un Scanner \texttt{public JuegoApp(Scanner scanner)}. Ese \texttt{scanner} existe independientemente de la clase JuegoApp. Si destruyo \texttt{JuegoApp}, la instancia de \texttt{scanner} recibido por parametro sige existiendo.
+\end{itemize}
+
+\textbf{Composición o ``instancias tienen mismo ciclo de vida'' (rombo lleno con flecha sólida):}
+\begin{itemize}
+    \item Ejemplo: Ventana (ventana de una compu, no de una casa) tiene el mismo ciclo de vida que BarraDeTitulo, AreaDeTexto, etc.
+    \item Si cierro Ventana, se muere lo otro.
+    \item Ventana $\blacklozenge\!\longrightarrow$ AreaDeTexto
+    \item ``Para que exista el objeto AreaDeTexto, debe existir el objeto Ventana''.
+    \item Otro ejemplo: retomamos \texttt{JuegoApp}; como instanciamos \texttt{Juego} cuando se instancia \texttt{JuegoApp}. Cuando se muera \texttt{JuegoApp}, se va a morir \texttt{Juego}. Sus ciclos de vida están relacionados.
+\end{itemize}
+
+\begin{lstlisting}
+public class JuegoApp {
+
+    private final Scanner scanner;
+    private final Juego juego;
+
+    public JuegoApp(Scanner scanner) {
+        this.scanner = scanner;
+        this.juego = new Juego();
+        System.out.println("Instancia creada");
+    }
+}
+\end{lstlisting}
+
+En la sección de atributos \textit{no poner aquellos que tienen una relación ``tienen flechita''}. Es redundante. En cambio, si poner atributos de tipo \texttt{int} o \texttt{double}, o inclusive \texttt{String}, a pesar de que sea una clase.
+
+\textbf{Generalización o Herencia o ``es'' (flecha sólida con triangulo vacio):}
+\begin{itemize}
+    \item Ejemplo: Tren es un Vehículo.
+    \item Tren $\inheritarrow$ Vehículo
+\end{itemize}
+
+\textbf{Realización o Intefaz o ``implementa'' (linea punteada con triangulo vacio):}
+\begin{itemize}
+    \item Ejemplo: Tren implementa Orientable.
+    \item
+    \item Tren $\realizearrow$ Orientable
+\end{itemize}
+
+\textbf{Dependencia o ``usa'' (flecha punteada):}
+\begin{itemize}
+    \item Esta relación es entre \textit{clases}, no instancias.
+    \item Ejemplo, Calculadora usa BibliotecaDeFunciones
+    \item Otro ejemplo: la clase \texttt{JuegoApp} usa (o depende) la clase \texttt{System}.
+    \item \textit{No es atributo} de una clase. Eso queda \underline{reservado para asociacion o agregacion o composicion}.
+\end{itemize}
+
+\subsubsection{Diagramas de Secuencia}
+
+\begin{itemize}
+    \item Diagrama dinámico.
+    \item Representa como interactuán instancias entre si.
+    \item Características:
+        \begin{itemize}
+            \item Recuadros con el nombre de la clase representa una instancia de esa clase (pueden haber más de una instancia de dicha clase).
+            \item Linea punteada: linea de vida.
+            \item Barra hueca de borde negro: es la caja de activación. Se muestra cuando el objeto está ``despierto'' haciendo cosas.
+            \item Flecha sólida de izquierda a derecha: la instancia de la izquierda le envía un ``mensaje'' a la clase de la derecha (utiliza un método o crea una instancia).
+            \item Linea punteada de derecha a izquierda: la instancia de la derecha le ``responde'' el mensaje a la instancia izquierda.
+            \item Flecha a sí mismo: una instancia invoca a un método de la misma instancia.
+            \item Caja \texttt{loop}: representa un loop.
+            \item Caja \texttt{alt}: representa un condicional.
+            \item Fecha negra al usuario: le muestra al usuario.
+        \end{itemize}
+\end{itemize}
+
+\textbf{Ejemplos:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{dds1.png}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{dds2.png}
+\end{figure}
+
+\subsubsection{Polimorfismo}
+
+\paragraph{Polimorfismo por Sobrecarga}
+
+Mismo nombre de función, distintas firmas.
+
+\begin{lstlisting}
+public int sumar(int a, int b) { return a + b; }
+public double sumar(double a, double b) { return a + b; }
+public float sumar(float a, float b) { return a + b; }
+\end{lstlisting}
+
+\paragraph{Polimorfismo por Coersión}
+
+Se fuerza que un dato de un tipo sea convertido a otro tipo.
+
+\begin{lstlisting}
+public class Main {
+    private static double sumar(double a, double b) { return a + b; }
+
+    public static void main(String[] args) {
+        int x = 10;
+        int y = 15;
+        double suma = sumar(x, y); // De int a double
+    }
+}
+\end{lstlisting}
+
+\paragraph{Polimorfismo Paramétrico}
+
+Utiliza genéricos que luego serán remplazados por algún tipo de dato.
+
+\begin{lstlisting}
+public interface Lista<T> {
+    boolean estaVacia();
+    T borrarPrimero();
+    void insertarPrimero(T);
+    // ...
+};
+\end{lstlisting}
+
+\paragraph{Polimorfismo por Inclusión (el más frecuente)}
+
+Dos o más clases implementan una interfaz.
+
+\begin{lstlisting}
+public class ListaEnlazada implements Lista {};
+public class ListaDinamica implements Lista {};
+
+public class Main {
+    private static final Lista compra = new ListaEnlazada();
+
+    public static void main(String[] args) {
+        compra.insertarPrimero("Tomates Perita");
+        // Aca esta el polimorfismo: no se de que subtipo es esa lista.
+    }
+}
+\end{lstlisting}
+
+\subsection{Ejercicios Resueltos}
+
+\subsubsection{Ejercicio 1}
+
+\begin{enumerate}[label=\alph*)]
+    \item Dibujar un diagrama de clases que muestre todas las clases/interfaces involucradas (salvo Object) y sus relaciones.
+    \item ¿Hay comportamiento polimórfico en el código? Indicar dónde y explicar brevemente.
+\end{enumerate}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{LectorCSV.java}
+
+\begin{lstlisting}
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.util.List;
+import java.util.Arrays;
+
+public class LectorCSV {
+    private BufferedReader entrada;
+
+    public LectorCSV(BufferedReader entrada) {
+        this.entrada = entrada;
+    }
+
+    public List<String> lerFila() throws IOException {
+        String linea = entrada.readLine();
+        if (linea == null) {
+            return null;
+        }
+        String[] valores = linea.split(",");
+        return Arrays.asList(valores);
+    }
+}
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Main.java}
+
+\begin{lstlisting}
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) throws
+    IOException {
+        BufferedReader br = new BufferedReader(new FileReader("datos.csv"));
+        LectorCSV lector = new LectorCSV(br);
+
+        List<String> fila;
+        while ((fila = lector.lerFila()) != null) {
+            System.out.println(fila);
+        }
+
+        br.close();
+    }
+}
+\end{lstlisting}
+\end{minipage}
+
+\vspace{0.5cm}
+
+\noindent Nota: las definiciones de las clases e interfaces usadas de la biblioteca estándar son las siguientes:
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\begin{lstlisting}
+public interface List<E> { ... }
+public class BufferedReader extends Reader {
+    public BufferedReader(Reader in) { ... }
+    String readLine() { ... }
+    ...
+}
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\begin{lstlisting}
+public class FileReader extends InputStreamReader { ... }
+public class InputStreamReader extends Reader { ... }
+public abstract class Reader { ... }
+\end{lstlisting}
+\end{minipage}
+
+\vspace{1cm}
+
+\textbf{Solución:}
+
+a)
+\begin{center}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\textwidth]{uml1.png}
+    \end{figure}
+\end{center}
+
+b) Sí hay!
+\begin{itemize}
+    \item Linea 13 LectorCSV.java: polimorfísmo paramétrico (el método \texttt{lerFila} devuelve una List de String, donde List es una interfaz genérica y acá se instancia como String).
+    \item Linea 9 Main.java: polimorfismo por inclusión (el método \texttt{BufferedReader} espera un \texttt{Reader}, pero se le está pasando un \texttt{FileReader}, el cual extiende \texttt{InputStreamReader}, que a su vez extiende \texttt{Reader}).
+\end{itemize}
+
+\newpage
+
+\section{Ejercicio de Principios de Diseño}
+
+\section{Ejercicio de Programación Orientada a Eventos y JavaFX}
+
+\section{Ejercicio de Prolog}
+
+\section{Ejercicio de Cálculo Lambda}
+
+\section{Ejercicio de Clojure}
+
+\section{Ejercicio de Concurrencia}
+
+\end{document}
