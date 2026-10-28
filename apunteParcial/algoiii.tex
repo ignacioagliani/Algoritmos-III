@@ -2,30 +2,21 @@
 \usepackage[utf8]{inputenc}
 \usepackage{geometry}
 \geometry{a4paper, top=2cm, bottom=2cm, left=2.5cm, right=2.5cm}
-\usepackage{lmodern}
-\usepackage{titlesec}
 \usepackage[spanish]{babel}
 \usepackage{enumitem}
-\usepackage{array}
-\usepackage{booktabs}
 \usepackage[table]{xcolor}\setlength{\parindent}{0pt}
 \usepackage{amsmath, amssymb}
 \usepackage{graphicx}
-\usepackage{cancel}
 \usepackage[most]{tcolorbox}
-\usepackage[normalem]{ulem}
 \usepackage{float}
 \usetikzlibrary{babel}
 \usepackage{tikz}
-\usepackage{url}
-\usepackage{mathrsfs}
-\usepackage{eucal}
-\usepackage{amsthm}
-\usepackage{hyperref}
+\usetikzlibrary{positioning}
 \usepackage{pgfplots}
-\usepackage{menukeys}
-\usepackage{dsfont}
-\usepackage{tabularx}
+\usetikzlibrary{arrows.meta, shapes.geometric}
+
+
+
 \usepackage{pgf-umlcd}
 \usepackage{listings}
 
@@ -34,7 +25,7 @@
 
 \lstset{
   language=Java,
-  basicstyle=\ttfamily\small,
+  basicstyle=\ttfamily\tiny,
   breaklines=true,
   showstringspaces=false,
   commentstyle=\color{gray},
@@ -43,7 +34,7 @@
   numbers=left,
   numberstyle=\tiny\color{gray},
   inputencoding=utf8,
-  extendedchars=true
+  extendedchars=true,
 }
 
 \usetikzlibrary{decorations.pathreplacing, decorations.pathmorphing}
@@ -315,6 +306,186 @@ b) Sí hay!
     \item Linea 13 LectorCSV.java: polimorfísmo paramétrico (el método \texttt{lerFila} devuelve una List de String, donde List es una interfaz genérica y acá se instancia como String).
     \item Linea 9 Main.java: polimorfismo por inclusión (el método \texttt{BufferedReader} espera un \texttt{Reader}, pero se le está pasando un \texttt{FileReader}, el cual extiende \texttt{InputStreamReader}, que a su vez extiende \texttt{Reader}).
 \end{itemize}
+
+\subsubsection{Ejercicio 2}
+
+Dado el siguiente código Java,
+\begin{enumerate}
+    \item[a)] Dibujar un diagrama de clases UML que muestre todas las clases e interfaces involucradas y sus relaciones.
+    \item[b)] Dibujar un diagrama de secuencia UML que muestre la interacción entre los objetos durante la ejecución de la función \texttt{main}.
+    \item[c)] ¿Cómo se manifiesta el polimorfismo en este código? Justificar.
+\end{enumerate}
+\noindent Nota: Incluir la clase anónima en ambos diagramas, marcada como \texttt{<<anonima>>}.
+
+\vspace{0.3cm}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Notificador.java}
+\begin{lstlisting}
+public interface Notificador {
+    void enviar(String msj);
+}
+\end{lstlisting}
+
+\textbf{NotificadorEmail.java}
+\begin{lstlisting}
+public class NotificadorEmail implements Notificador {
+    public void enviar(String msj) {
+        System.out.println("Email: " + msj);
+    }
+}
+\end{lstlisting}
+
+\textbf{Usuario.java}
+\begin{lstlisting}
+public class Usuario {
+    private List<Notificador> notificadores = new
+    ArrayList<>();
+
+    public void agregarNotificador(Notificador n) {
+        notificadores.add(n);
+    }
+
+    public void notificar(String msj) {
+        for (Notificador n : notificadores) {
+            n.enviar(msj);
+        }
+    }
+}
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Main.java}
+\begin{lstlisting}
+public class Main {
+    public static void main(String[] args) {
+        Usuario u = new Usuario();
+        u.agregarNotificador(new NotificadorEmail());
+        u.agregarNotificador(new Notificador() {
+            public void enviar(String msj) {
+                System.out.println("Log: " + msj);
+            }
+        });
+        u.notificar("Alerta");
+    }
+}
+\end{lstlisting}
+\end{minipage}
+
+\textbf{Solucion:}
+
+(a)
+\begin{center}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\textwidth]{uml2.png}
+    \end{figure}
+\end{center}
+(b)
+\begin{center}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=1\textwidth]{dds3.png}
+    \end{figure}
+\end{center}
+(c)
+
+Hay polimorfismo en la línea 11 de Usuario.java: n es de tipo estático, pero el método que se ejecuta depende del tipo dinámico del objeto. En este caso, puede ser la clase anónima o \texttt{NotificadorEmail}.
+
+\subsection{Ejercicio 3}
+
+Dado el siguiente código Java,
+\begin{enumerate}
+    \item[a)] Dibujar un diagrama de clases que muestre todas las clases/interfaces involucradas (salvo \texttt{Object}) y sus relaciones.
+    \item[b)] ¿Hay comportamiento polimórfico en el código? Indicar dónde y explicar brevemente.
+\end{enumerate}
+
+\vspace{0.3cm}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{LectorCSV.java}
+\begin{lstlisting}
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.util.List;
+import java.util.Arrays;
+
+public class LectorCSV {
+    private BufferedReader entrada;
+
+    public LectorCSV(BufferedReader entrada) {
+        this.entrada = entrada;
+    }
+
+    public List<String> lerFila() throws IOException {
+        String linea = entrada.readLine();
+        if (linea == null) {
+            return null;
+        }
+        String[] valores = linea.split(",");
+        return Arrays.asList(valores);
+    }
+}
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Main.java}
+\begin{lstlisting}
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) throws
+    IOException {
+        BufferedReader br = new BufferedReader(new FileReader("datos.csv"));
+        LectorCSV lector = new LectorCSV(br);
+
+        List<String> fila;
+        while ((fila = lector.lerFila()) != null) {
+            System.out.println(fila);
+        }
+
+        br.close();
+    }
+}
+\end{lstlisting}
+\end{minipage}
+
+\vspace{0.5cm}
+
+\noindent Nota: las definiciones de las clases e interfaces usadas de la biblioteca estándar son las siguientes:
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\begin{lstlisting}
+public interface List<E> { ... }
+public class BufferedReader extends Reader {
+    public BufferedReader(Reader in) { ... }
+    String readLine() { ... }
+    ...
+}
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\begin{lstlisting}
+public class FileReader extends InputStreamReader { ... }
+public class InputStreamReader extends Reader { ... }
+public abstract class Reader { ... }
+\end{lstlisting}
+\end{minipage}
+
+\textbf{Solución:}
+
+(a)
+
+
 
 \newpage
 
@@ -752,9 +923,185 @@ Se pueden violar dos principios:
 
 \section{Ejercicio de Programación Orientada a Eventos y JavaFX}
 
+\subsection{Ejercicios Resueltos}
+
+\subsubsection{Ejercicio 1}
+
+Dado el siguiente fragmento de código de una aplicación JavaFX:
+
+\begin{lstlisting}
+public void start(Stage stage) {
+    Slider slider = new Slider(0, 100, 50);
+    Label label = new Label();
+
+    label.textProperty().bind(
+        slider.valueProperty().asString("Valor: %.0f")
+    );
+
+    VBox root = new VBox(slider, label);
+    stage.setScene(new Scene(root, 200, 100));
+    stage.show();
+}
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] Dibujar el \textbf{Scene Graph} resultante de la ejecución del método \texttt{start}.
+    \item[b)] Explicar en términos de \textbf{programación orientada a eventos} y \textbf{programación gráfica}: ¿Qué característica de JavaFX se aprovecha en las líneas 5-7? ¿Qué ocurre cuando el usuario desplaza el control \texttt{slider}? ¿Qué efecto tiene en el \texttt{label}?
+\end{enumerate}
+
+\textbf{Solución:}
+
+(a)
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=1.2cm and 1.5cm,
+    box/.style={draw, rounded corners, minimum width=2.2cm, minimum height=1cm, font=\ttfamily}
+]
+    \node[box]                                       (stage)  {stage};
+    \node[box, below=of stage]                       (scene)  {scene};
+    \node[box, below=of scene]                       (vbox)   {VBox};
+    \node[box, below left=1.5cm and 0.5cm of vbox]   (slider) {Slider};
+    \node[box, below right=1.5cm and 0.5cm of vbox]  (label)  {Label};
+
+    \draw (stage) -- (scene);
+    \draw (scene) -- (vbox);
+    \draw (vbox)  -- (slider);
+    \draw (vbox)  -- (label);
+\end{tikzpicture}
+\end{center}
+
+(b) Se está vinculando con \texttt{bind} dos propiedades: el \texttt{textProperty} y \texttt{valueProperty}. Tomo como \texttt{String} el valor formateado del Slider y actualizo el Label de forma dinámica a medida que se interactúa on el deslizador.
+
+\subsection{Ejercicio 2}
+
+Dado el siguiente código JavaFX:
+\begin{enumerate}[label=\alph*)]
+    \item Dibujar el árbol correspondiente al Scene Graph.
+    \item Explicar brevemente el funcionamiento del programa. ¿Qué sucede cuando el usuario interactúa con la interfaz? ¿Cómo se logra este comportamiento?
+\end{enumerate}
+
+\begin{verbatim}
+1  public class App extends Application {
+2      @Override
+3      public void start(Stage stage) throws Exception {
+4          Label etiqueta = new Label("Ingrese un color en formato #RRGGBB:");
+5          TextField color = new TextField("#ff0000");
+6  
+7          Rectangle rectangulo = new Rectangle(300, 300);
+8          rectangulo.fillProperty().bind(Bindings.createObjectBinding(
+9                  () -> {
+10                     try {
+11                         return Color.web(color.getText());
+12                     } catch (IllegalArgumentException e) {
+13                         return Color.RED;
+14                     }
+15                 },
+16                 color.textProperty()
+17         ));
+18 
+19         stage.setScene(new Scene(new VBox(
+20                 new HBox(etiqueta, color),
+21                 rectangulo
+22         )));
+23         stage.show();
+24     }
+25 }
+\end{verbatim}
+
+\textbf{Solución:}
+
+(a)
+\begin{center}
+    \begin{tikzpicture}[
+        every node/.style={
+            draw, trapezium, trapezium left angle=80, trapezium right angle=100,
+            align=center, font=\small, minimum height=0.9cm, inner sep=6pt
+        },
+        level 1/.style={sibling distance=0cm, level distance=2cm},
+        level 2/.style={sibling distance=0cm, level distance=2cm},
+        level 3/.style={sibling distance=5cm, level distance=2cm},
+        level 4/.style={sibling distance=3.5cm, level distance=2cm},
+        edge from parent/.style={draw}
+    ]
+
+    \node {Stage}
+        child { node {Scene}
+            child { node {VBox}
+                child { node {HBox}
+                    child { node {Label} }
+                    child { node {TextField} }
+                }
+                child { node {Rectangle}
+                }
+            }
+        };
+
+    \end{tikzpicture}
+\end{center}
+
+(b)
+
+Se crea un label con un mensaje para que el usuario ingrese un color en formato RGB en un TextField.
+
+Se crea un Rectangle y, mediante un bind, se vinculan dos propiedades: el color de relleno del rectángulo (fillProperty) con la propiedad text de TextField, que hace que el color de relleno del rectángulo sea el ingresado por el usuario, o se pone un relleno rojo en caso de error.
+
+Por último, se setea la escena y se lanza el programa.
+
+\newpage
+
 \section{Ejercicio de Prolog}
 
+Seguimiento de Prolog: https://www.youtube.com/watch?v=42xdWE-GNUU 
+
+\subsection{Ejercicio 1}
+
+Dado el siguiente programa Prolog que describe vuelos directos y rutas entre ciudades, mostrar el seguimiento de la consulta \texttt{?- ruta(bsas, paris, T).}, indicando todos los valores de \texttt{T} en el orden en que Prolog los encontraría.
+
+\begin{verbatim}
+1  vuelo(bsas, madrid, 12).
+2  vuelo(madrid, paris, 2).
+3  vuelo(madrid, roma, 2).
+4  vuelo(roma, paris, 1).
+5 
+6  ruta(X, Y, T) :- vuelo(X, Y, T).
+7  ruta(X, Y, T) :-
+8    vuelo(X, Z, T1),
+9    ruta(Z, Y, T2),
+10   T is T1 + T2.
+\end{verbatim}
+
+\textbf{Solución:}
+
+
+\newpage
+
 \section{Ejercicio de Cálculo Lambda}
+
+\subsection{Ejercicio 1}
+
+Dada la siguiente expresión de cálculo lambda:
+\[
+((\lambda x.\ \lambda y.\ x\ y)\ (\lambda z.\ z))\ a
+\]
+\begin{enumerate}[label=\alph*)]
+    \item Identificar qué variables son libres y cuáles son ligadas en la expresión.
+    \item Reducir la expresión a su forma normal, mostrando todos los pasos intermedios de la reducción.
+\end{enumerate}
+
+\textbf{Solución:}
+
+(a) Variables libres: $a$; Variables ligadas (asociadas a un $\lambda$): $x$, $y$, $z$.
+
+(b)
+\begin{align*}
+    &((\lambda x.\ \lambda y.\ x\ y)\ (\lambda z.\ z))\ a \\
+    &\to_\beta (\lambda y.\ (\lambda z.\ z)\ y)\ a && \text{[Sustitución: } x \mapsto (\lambda z.\ z)\text{]} \\
+    &\to_\beta (\lambda z.\ z)\ a && \text{[Sustitución: } y \mapsto a\text{]} \\
+    &\to_\beta a && \text{[Sustitución: } z \mapsto a\text{]}
+\end{align*}
+
+\newpage
 
 \section{Ejercicio de Clojure}
 
