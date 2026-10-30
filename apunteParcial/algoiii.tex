@@ -485,7 +485,89 @@ public abstract class Reader { ... }
 
 (a)
 
+\subsection{Ejercicio 4}
 
+Dado el siguiente código Java,
+\begin{enumerate}
+    \item[a)] Dibujar un diagrama de clases que muestre todas las clases/interfaces involucradas (salvo \texttt{Object}) y sus relaciones. No es necesario incluir los atributos y métodos, a menos que sean relevantes para mostrar las relaciones entre las clases.
+    \item[b)] Justificar: ¿Las clases corresponden a la capa \textit{modelo} o \textit{presentación}?
+\end{enumerate}
+
+\vspace{0.3cm}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\underline{Personaje.java}
+\begin{lstlisting}
+public abstract class Personaje {
+    protected Vector2 posicion = new Vector2(0, 0);
+    protected final String nombre;
+
+    protected Personaje(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public Vector2 getPosicion() {
+        return posicion;
+    }
+
+    public void setPosicion(Vector2 nuevaPosicion) {
+        this.posicion = nuevaPosicion;
+    }
+
+    public abstract void actualizar(Mundo mundo);
+}
+\end{lstlisting}
+
+\underline{Mundo.java}
+\begin{lstlisting}
+public interface Mundo {
+    public void agregarPersonaje(Personaje personaje);
+    public Personaje obtenerPersonaje(String nombre);
+    public void eliminarPersonaje(String nombre);
+}
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\underline{Mario.java}
+\begin{lstlisting}
+public class Mario extends Personaje {
+    private Entrada entrada;
+
+    public Mario(Entrada entrada) {
+        super("Mario");
+        this.entrada = entrada;
+    }
+
+    @Override public void actualizar(Mundo mundo) {
+        if (entrada.teclaPresionada(IZQUIERDA)) {
+            posicion = posicion.mover(-1, 0);
+        }
+        // ...
+    }
+}
+\end{lstlisting}
+
+\underline{Koopa.java}
+\begin{lstlisting}
+public class Koopa extends Personaje {
+    public Koopa() { super("Koopa"); }
+
+    @Override public void actualizar(Mundo mundo) {
+        if (mundo.getPersonaje("Mario").getPosicion().x <
+        posicion.x) {
+            posicion = posicion.mover(-1, 0);
+        }
+        // ...
+    }
+}
+\end{lstlisting}
+\end{minipage}
+
+(a) Hecho en papel. Poner foto.
+
+(b) Pertenece a la capa modelo, ya que las clases se ocupan de manejar lo que respecta a la lógica de negocios. Esto se refleja, por ejemplo, en la clase Mario, la cual tiene un método para actualizar su vector posición y en la interfaz Mundo, la cual contiene métodos que no hacen a la vista. Además, no hay usos de clases de JavaFX. 
 
 \newpage
 
@@ -920,6 +1002,31 @@ Se pueden violar dos principios:
     \item \textit{SRP}, debido a que Factura se encarga de representar los datos de la factura y, además, saber exportarse en múltiples formatos (mas de una responsabilidad). Se arregla moviendo la lógica de exportación a clases separadas (una por formato), de modo que \texttt{Factura} solo se encargue de los datos.
 \end{itemize}
 
+\subsection{Ejercicio 2}
+
+Considerar el siguiente código. Identificar un principio de diseño que se viola, indicar cuál es y justificar. Proponer una solución para evitar la violación del principio (no es necesario escribir el código).
+
+\begin{lstlisting}
+public class Archivo {
+    void abrir() { ... }
+    void cerrar() { ... }
+    byte[] leer(int n) { ... }
+    void escribir(byte[] datos) { ... }
+}
+
+public class ArchivoSoloLectura extends Archivo {
+    @Override
+    void escribir(byte[] datos) {
+        throw new UnsupportedOperationException("El archivo es de solo lectura");
+    }
+}
+\end{lstlisting}
+
+\textbf{Solución:}
+
+Viola el principio de Sustitución de Liskov, ya que estamos tirando una excepción a la hora de implementar un método de una clase padre en una clase hijo.
+
+Esto se puede solucionar creando una clase "Archivo" y que dos clases hijas "ArchivoSoloLectura" y "ArchivoLecturaEscritura". Que ArchivoSoloLectura no implemente escribir y que solo implemente leer. Y que ArchivoLecturaEscritura implemente tanto leer como escribir.
 
 \section{Ejercicio de Programación Orientada a Eventos y JavaFX}
 
@@ -1048,6 +1155,63 @@ Se crea un Rectangle y, mediante un bind, se vinculan dos propiedades: el color 
 
 Por último, se setea la escena y se lanza el programa.
 
+\subsection{Ejercicio 3}
+
+Dado el siguiente código JavaFX:
+\begin{enumerate}
+    \item[a)] Dibujar el árbol correspondiente al Scene Graph.
+    \item[b)] Explicar brevemente el funcionamiento del programa, en términos de programación GUI y orientada a eventos. ¿Qué sucede cuando el usuario interactúa con la interfaz? ¿Cómo se logra este comportamiento?
+\end{enumerate}
+
+\begin{lstlisting}
+public class App extends Application {
+    @Override
+    public void start(Stage stage) throws Exception {
+        Label lbl = new Label("Nombre:");
+        TextField nombre = new TextField();
+
+        ListView<String> inscriptos = new ListView<>();
+
+        Button btnAgregar = new Button("Agregar");
+        btnAgregar.setOnAction(_ -> {
+            inscriptos.getItems().add(nombre.getText());
+        });
+
+        Button btnQuitar = new Button("Quitar");
+        btnQuitar.disableProperty().bind(
+            Bindings.isEmpty(
+                inscriptos.getSelectionModel().getSelectedItems()
+            )
+        );
+        btnQuitar.setOnAction(_ -> inscriptos.getItems().remove(
+                inscriptos.getSelectionModel().getSelectedIndex()
+        ));
+
+        stage.setScene(new Scene(new VBox(
+                new HBox(lbl, nombre, btnAgregar),
+                inscriptos,
+                btnQuitar
+        )));
+        stage.show();
+    }
+}
+\end{lstlisting}
+
+\textbf{Solución:}
+
+(a) Hecho en papel.
+
+(b) Con un Label se muestra un String ``Nombre:'' y con TextField se muestra un campo de texto para que el usuario complete.
+
+ListView muestra una lista de inscriptos, la cual inicialmente está vacía.
+
+Cuando el usuario presiona el botón “Agregar”, se ejecuta el handler asociado al evento onAction, que agrega el texto del TextField
+nombre a la lista de items del ListView inscriptos.
+
+Cuando el usuario selecciona un nombre en el ListView, el botón “Quitar” se habilita (si hay una selección) o se deshabilita (si no hay
+selección) gracias al binding con la propiedad disableProperty.
+
+Al presionar el botón “Quitar”, el nombre seleccionado se elimina de la lista, mediante el handler asociado al evento onAction.
 \newpage
 
 \section{Ejercicio de Prolog}
@@ -1070,6 +1234,17 @@ Dado el siguiente programa Prolog que describe vuelos directos y rutas entre ciu
 9    ruta(Z, Y, T2),
 10   T is T1 + T2.
 \end{verbatim}
+
+\textbf{Solución:}
+
+\subsection{Ejercicio 2}
+
+Escribir en Prolog la regla \texttt{ultimo/2} que relaciona una lista con su último elemento. Por ejemplo:
+
+\begin{lstlisting}
+?- ultimo([a, b, c, d], X).
+X = d.
+\end{lstlisting}
 
 \textbf{Solución:}
 
@@ -1101,9 +1276,100 @@ Dada la siguiente expresión de cálculo lambda:
     &\to_\beta a && \text{[Sustitución: } z \mapsto a\text{]}
 \end{align*}
 
+\subsection{Ejercicio 2}
+
+Dada la siguiente expresión lambda,
+\begin{enumerate}
+    \item[a)] Identificar las variables libres y ligadas.
+    \item[b)] Mostrar los pasos de reducción usando orden normal ($\beta$-redex más externa desde la izquierda) hasta llegar a la forma normal (si existe). Aplicar reducciones $\alpha$ según sea necesario para evitar conflictos de nombres.
+\end{enumerate}
+
+\[
+(((\lambda x.\, (x\ x))\ (\lambda y.\, (y\ x)))\ w)
+\]
+
+\textbf{Solución:}
+
+(a) Variables ligadas: $x, y$. Variables libre: $w$.
+
+(b)
+
+\begin{align*}
+    &(((\lambda x.\, (x\ x))\ (\lambda y.\, (y\ x)))\ w) \\
+    &(\lambda x.\, x\ x)\ (\lambda y.\, y\ x)\ w \\
+    &\to_\beta (\lambda y.\, y\ x)\ (\lambda y.\, y\ x)\  w && \text{[Sustitución: } x \mapsto (\lambda y.\, y\ x)\text{]} \\
+    &\to_\beta ((\lambda y.\, y\ x)\ x)\  w && \text{[Sustitución: } y \mapsto x\text{]} \\
+    &\to_\beta x\ x \  w && \text{[Sustitución: } y \mapsto x \text{]}
+\end{align*}
 \newpage
 
 \section{Ejercicio de Clojure}
+
+Función Pura: tiene comportamiento determinístico y yo produce efectos colaterales.
+
+Función Impura: no tiene comportamiento determinístico y/o yo produce efectos colaterales.
+
+Función de Órden Superior: aquella que puede recibir funciones como argumentos o
+devolver funciones como resultado.
+
+\subsection{Ejercicio 1}
+
+Dado el siguiente código Clojure, justificar:
+\begin{enumerate}
+    \item[a)] ¿Cuál o cuáles funciones definidas en el código (con nombre o anónimas) son puras/impuras?
+    \item[b)] ¿Cuál o cuáles funciones definidas en el código (con nombre o anónimas) son de orden superior?
+\end{enumerate}
+
+\begin{lstlisting}
+(defn crear-agenda [] {})
+
+(defn agregar-contacto [agenda nombre numero]
+  (assoc agenda nombre numero))
+
+(defn obtener-numero [agenda nombre]
+  (get agenda nombre))
+
+(defn recorrer [agenda f]
+  (doseq [[nombre numero] agenda]
+    (f nombre numero)))
+
+(defn imprimir-agenda [agenda]
+  (recorrer agenda
+            (fn [nombre numero]
+              (println (str nombre ": " numero)))))
+
+(defn main []
+  (let [agenda (crear-agenda)
+        agenda (agregar-contacto agenda "Alan" "1234")
+        agenda (agregar-contacto agenda "Barbara" "5678")]
+    (imprimir-agenda agenda)))
+\end{lstlisting}
+
+\textbf{Solución:}
+
+(b)
+
+Funciones de Órden Superior: \texttt{recorrer}. Toma una función \texttt{f} como argumento.
+
+(a)
+
+\begin{itemize}
+    \item Puras:
+    \begin{itemize}
+        \item \texttt{crear-agenda}
+        \item \texttt{agregar-contacto}: usa \texttt{assoc} (agregar al mapa el par \texttt{nombre:numero}), que es una función pura.
+        \item \texttt{obtener-numero}: usa \texttt{get} (devuelve la clave \texttt{nombre} del mapa \texttt{agenda}).
+    \end{itemize}
+    \item Impuras:
+    \begin{itemize}
+        \item \texttt{recorrer} (si \texttt{f} es pura): usa \texttt{doseq} (que genera efectos colaterales, ergo, es impura). \texttt{doseq} es una macro que se utiliza para recorrer colecciones y ejecutar efectos secundarios. Es el equivalente al bucle foreach de otros lenguajes.
+        \item \texttt{imprimir-agenda}: usa llama a una función anónima impura.
+        \item Función anónima dentro de \texttt{imprimir-agenda}: usa la función impura \texttt{println}. También llama a la función impura \texttt{recorrer}.
+        \item \texttt{main}: usa la función impura \texttt{imprimir-agenda}.
+    \end{itemize}
+\end{itemize}
+
+\newpage
 
 \section{Ejercicio de Concurrencia}
 
