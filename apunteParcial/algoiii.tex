@@ -134,12 +134,12 @@ En la sección de atributos \textit{no poner aquellos que tienen una relación `
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{dds1.png}
+    \includegraphics[width=0.5\textwidth]{dds1.png}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{dds2.png}
+    \includegraphics[width=0.5\textwidth]{dds2.png}
 \end{figure}
 
 \subsubsection{Polimorfismo}
@@ -380,14 +380,14 @@ public class Main {
 \begin{center}
     \begin{figure}[H]
         \centering
-        \includegraphics[width=1\textwidth]{uml2.png}
+        \includegraphics[width=0.5\textwidth]{uml2.png}
     \end{figure}
 \end{center}
 (b)
 \begin{center}
     \begin{figure}[H]
         \centering
-        \includegraphics[width=1\textwidth]{dds3.png}
+        \includegraphics[width=0.5\textwidth]{dds3.png}
     \end{figure}
 \end{center}
 (c)
@@ -565,9 +565,115 @@ public class Koopa extends Personaje {
 \end{lstlisting}
 \end{minipage}
 
-(a) Hecho en papel. Poner foto.
+(a)
+\begin{center}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{uml3.png}
+    \end{figure}
+\end{center}
 
 (b) Pertenece a la capa modelo, ya que las clases se ocupan de manejar lo que respecta a la lógica de negocios. Esto se refleja, por ejemplo, en la clase Mario, la cual tiene un método para actualizar su vector posición y en la interfaz Mundo, la cual contiene métodos que no hacen a la vista. Además, no hay usos de clases de JavaFX. 
+
+\subsection{Ejercicio 5}
+
+Dado el siguiente código Java,
+\begin{enumerate}
+    \item[a)] Dibujar un diagrama de clases UML que muestre todas las clases e interfaces involucradas (salvo las de la biblioteca estándar) y sus relaciones.
+    \item[b)] Dibujar un diagrama de secuencia UML que muestre la interacción entre los objetos durante la ejecución de \texttt{main}.
+    \item[c)] ¿Hay comportamiento polimórfico en el código? Indicar dónde y justificar.
+\end{enumerate}
+
+\vspace{0.3cm}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\underline{Procesador.java}
+\begin{lstlisting}
+public interface Procesador {
+  String procesar(String texto);
+}
+\end{lstlisting}
+
+\underline{EnMayusculas.java}
+\begin{lstlisting}
+public class EnMayusculas implements Procesador {
+  @Override
+  public String procesar(String texto) {
+    return texto.toUpperCase();
+  }
+}
+\end{lstlisting}
+
+\underline{Invertir.java}
+\begin{lstlisting}
+public class Invertir implements Procesador {
+  @Override
+  public String procesar(String texto) {
+    return new StringBuilder(texto)
+      .reverse().toString();
+  }
+}
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\underline{Pipeline.java}
+\begin{lstlisting}
+import java.util.List;
+import java.util.ArrayList;
+
+public class Pipeline {
+  private List<Procesador> pasos = new ArrayList<>();
+
+  public void agregar(Procesador p) {
+    pasos.add(p);
+  }
+
+  public String ejecutar(String entrada) {
+    String resultado = entrada;
+    for (Procesador p : pasos) {
+      resultado = p.procesar(resultado);
+    }
+    return resultado;
+  }
+}
+\end{lstlisting}
+
+\underline{Main.java}
+\begin{lstlisting}
+public class Main {
+  public static void main(String[] args) {
+    Pipeline pipeline = new Pipeline();
+    pipeline.agregar(new EnMayusculas());
+    pipeline.agregar(new Invertir());
+    System.out.println(
+      pipeline.ejecutar("hola")
+    );
+  }
+}
+\end{lstlisting}
+\end{minipage}
+
+\textbf{Solución:}
+
+(a)
+\begin{center}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{uml4.png}
+    \end{figure}
+\end{center}
+(b)
+\begin{center}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{dds4.png}
+    \end{figure}
+\end{center}
+(c) Sí: en el for (Procesador p : pasos), la llamada p.procesar(resultado) es polimórfica.
+
+El tipo estático de p es Procesador (la interfaz), pero el tipo dinámico varía en cada iteración (EnMayusculas o Invertir).
 
 \newpage
 
@@ -1028,6 +1134,49 @@ Viola el principio de Sustitución de Liskov, ya que estamos tirando una excepci
 
 Esto se puede solucionar creando una clase "Archivo" y que dos clases hijas "ArchivoSoloLectura" y "ArchivoLecturaEscritura". Que ArchivoSoloLectura no implemente escribir y que solo implemente leer. Y que ArchivoLecturaEscritura implemente tanto leer como escribir.
 
+\subsection{Ejercicio 3}
+Considerar el siguiente código. Identificar un principio de diseño que se viola, indicar cuál es y justificar. Proponer una solución para evitar la violación del principio (no es necesario escribir el código).
+
+\begin{minipage}[t]{0.48\textwidth}
+\begin{lstlisting}
+public class ClienteEmailSMTP {
+    public void enviar(String dest, String cuerpo) {
+        // conecta al servidor SMTP y envia el email
+    }
+}
+
+public class ArchivoConfig {
+    public String destinatarioAlertaEmail() {
+        // lee la configuracion del disco
+    }
+}
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\begin{lstlisting}[firstnumber=12]
+public class ServicioAlertas {
+    private ClienteEmailSMTP email = new ClienteEmailSMTP();
+    private ArchivoConfig config = new ArchivoConfig();
+
+    public void alertar(String mensaje) {
+        String dest = config.destinatarioAlertaEmail();
+        if (dest != null) {
+            email.enviar(dest, mensaje);
+        }
+    }
+}
+\end{lstlisting}
+\end{minipage}
+
+\textbf{Solución:}
+
+Se viola DIP. En la clase \texttt{ClienteEmailSMTP}, el método \texttt{ServicioAlertas} \textbf{tiene como atributos a las clases} \texttt{ClienteEmailSMTP} y \texttt{ArchivoConfig}, en vez de depender de abstracciones.
+
+Una solución es implementar dos interfaces \texttt{Enviable} y \texttt{Notificable}, que sean implementadas por \texttt{ClienteEmailSMTP} y \texttt{ArchivoConfig}, respectivamente. Los atributos de la clase \texttt{ServicioAlertas} deberían ser de estos tipos y se deben inyectar por constructor.
+
+\newpage
+
 \section{Ejercicio de Programación Orientada a Eventos y JavaFX}
 
 \subsection{Ejercicios Resueltos}
@@ -1199,7 +1348,61 @@ public class App extends Application {
 
 \textbf{Solución:}
 
-(a) Hecho en papel.
+(a) 
+
+\begin{center}
+    
+    \begin{tikzpicture}[
+        % Configuración de los estilos de los nodos
+        node distance = 1.2cm and 0.4cm,
+        box/.style = {
+            rectangle, 
+            draw=blue!40!gray!60, 
+            fill=blue!5, 
+            minimum width=2.2cm, 
+            minimum height=1cm, 
+            align=center,
+            font=\sffamily
+        },
+        % Configuración de las flechas
+        arrow/.style = {
+            -{Stealth[scale=1.2]}, 
+            rounded corners=3pt,
+            draw=gray!80
+        }
+    ]
+
+        % Nodos de la columna principal superior
+        \node [box] (stage) {Stage};
+        \node [box, below=of stage] (scene) {Scene};
+        \node [box, below=of scene] (vbox) {VBox};
+
+        % Nodos del nivel medio (Hijos directos de VBox)
+        \node [box, below=of vbox] (listview) {ListView};
+        \node [box, left=of listview] (hbox) {HBox};
+        \node [box, right=of listview] (button1) {Button};
+
+        % Nodos del nivel inferior (Hijos directos de HBox)
+        \node [box, below=of hbox] (textfield) {TextField};
+        \node [box, left=of textfield] (label) {Label};
+        \node [box, right=of textfield] (button2) {Button};
+
+        % Conexiones del tronco principal
+        \draw [arrow] (stage) -- (scene);
+        \draw [arrow] (scene) -- (vbox);
+
+        % Conexiones desde VBox hacia sus hijos
+        \draw [arrow] (vbox) [out=200, in=90] to (hbox);
+        \draw [arrow] (vbox) [out=270, in=90] to (listview);
+        \draw [arrow] (vbox) [out=340, in=90] to (button1);
+
+        % Conexiones desde HBox hacia sus hijos
+        \draw [arrow] (hbox) [out=220, in=90] to (label);
+        \draw [arrow] (hbox) [out=270, in=90] to (textfield);
+        \draw [arrow] (hbox) [out=330, in=90] to (button2);
+
+    \end{tikzpicture}
+\end{center}
 
 (b) Con un Label se muestra un String ``Nombre:'' y con TextField se muestra un campo de texto para que el usuario complete.
 
@@ -1247,6 +1450,20 @@ X = d.
 \end{lstlisting}
 
 \textbf{Solución:}
+
+\subsection{Ejercicio 3}
+Dado el siguiente código Prolog,
+\begin{enumerate}
+    \item[a)] Explicar cómo se resuelve la consulta \texttt{?- contiene(a, [a, b, c]).}
+    \item[b)] ¿El resultado es el esperado?
+    \item[c)] ¿Qué cambiaría si se invierte el orden de las líneas 1 y 2?
+\end{enumerate}
+
+\begin{verbatim}
+1  contiene(X, [_|T]) :- contiene(X, T).
+2  contiene(X, [X|_]).
+\end{verbatim}
+
 
 
 \newpage
@@ -1301,16 +1518,39 @@ Dada la siguiente expresión lambda,
     &\to_\beta ((\lambda y.\, y\ x)\ x)\  w && \text{[Sustitución: } y \mapsto x\text{]} \\
     &\to_\beta x\ x \  w && \text{[Sustitución: } y \mapsto x \text{]}
 \end{align*}
+
+\subsection{Ejercicio 3}
+Dada la siguiente expresión lambda,
+\begin{enumerate}
+    \item[a)] Identificar las variables libres y ligadas.
+    \item[b)] Mostrar los pasos de reducción usando orden normal ($\beta$-redex más externa desde la izquierda) hasta llegar a la forma normal (si existe). Aplicar reducciones $\alpha$ según sea necesario para evitar conflictos de nombres.
+\end{enumerate}
+$$(\lambda x. \lambda y. x \ y) \ (\lambda z. z \ y)$$
+
+\textbf{Solución:}
+
+Aplicamos reducción $\alpha$:
+$$(\lambda x. \lambda w. x \ w) \ (\lambda z. z \ y)$$
+
+Libres: $y$; Ligadas: $x, w, z$.
+\begin{align*}
+    &(\lambda x. \lambda w. x \ w) \ (\lambda z. z \ y) \\
+    &\to_\beta (\lambda w. (\lambda z. z \ y) \ w) \ && \text{[Sustitución: } x \mapsto (\lambda z. z \ y) \text{]} \\
+    &\to_\beta \lambda w.\ w \ y  && \text{[Sustitución: } z \mapsto w\text{]} \\
+\end{align*}
+
 \newpage
 
 \section{Ejercicio de Clojure}
 
-Función Pura: tiene comportamiento determinístico y yo produce efectos colaterales.
+\textit{Función Pura}: tiene comportamiento determinístico y yo produce efectos colaterales.
 
-Función Impura: no tiene comportamiento determinístico y/o yo produce efectos colaterales.
+\textit{Función Impura}: no tiene comportamiento determinístico y/o yo produce efectos colaterales.
 
-Función de Órden Superior: aquella que puede recibir funciones como argumentos o
+\textit{Función de Órden Superior}: aquella que puede recibir funciones como argumentos o
 devolver funciones como resultado.
+
+\textit{Clausura}: función que captura variables del entorno donde fue definida.
 
 \subsection{Ejercicio 1}
 
@@ -1368,6 +1608,50 @@ Funciones de Órden Superior: \texttt{recorrer}. Toma una función \texttt{f} co
         \item \texttt{main}: usa la función impura \texttt{imprimir-agenda}.
     \end{itemize}
 \end{itemize}
+
+\subsection{Ejercicio 2}
+Dado el siguiente código Clojure,
+\begin{enumerate}
+    \item[a)] ¿Qué imprime el programa al invocar \texttt{(main)}?
+    \item[b)] ¿Cuáles funciones (con nombre o anónimas) son puras/impuras? Justificar.
+    \item[c)] ¿Cuáles son de orden superior? Justificar.
+    \item[d)] ¿Hay alguna clausura? Explicar qué significa esto y dónde ocurre en el código (si es que hay alguna).
+\end{enumerate}
+
+\begin{verbatim}
+1  (defn multiplicador [factor]
+2    (fn [x] (* x factor)))
+3  
+4  (defn main []
+5    (let [doble (multiplicador 2)
+6          triple (multiplicador 3)]
+7      (println (map doble [1 2 3]))
+8      (println (map triple [1 2 3]))))
+\end{verbatim}
+
+\textbf{Solución:}
+
+(a) Imprime:
+
+( 2 4 6 )\\
+( 3 6 9 )
+
+(b) 
+\begin{itemize}
+    \item Puras:
+    \begin{itemize}
+        \item \texttt{multiplicador}: porque devuelve una función pura.
+        \item Función anónima dentro de \texttt{multiplicador}: es pura porque multiplicar no tiene efectos secundarios, es determinístico y no muta datos.
+    \end{itemize}
+    \item Impuras.
+    \begin{itemize}
+        \item \texttt{main}: porque hacen uso de \texttt{println} (función impura).
+    \end{itemize}
+\end{itemize}
+
+(c) \texttt{multiplicador} es de orden superior, ya que devuelve una función. \texttt{map} también, pues recibe una función por parámetro.
+
+(d) Definición de clausura al principio de la unidad. La función \texttt{fn [x]} captura \texttt{factor} de \texttt{multiplicador}.
 
 \newpage
 
