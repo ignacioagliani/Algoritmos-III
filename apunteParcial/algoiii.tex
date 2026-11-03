@@ -1175,6 +1175,45 @@ Se viola DIP. En la clase \texttt{ClienteEmailSMTP}, el método \texttt{Servicio
 
 Una solución es implementar dos interfaces \texttt{Enviable} y \texttt{Notificable}, que sean implementadas por \texttt{ClienteEmailSMTP} y \texttt{ArchivoConfig}, respectivamente. Los atributos de la clase \texttt{ServicioAlertas} deberían ser de estos tipos y se deben inyectar por constructor.
 
+\subsection{Ejercicio 4}
+Considerar el siguiente código. Identificar un principio de diseño que se viola, indicar cuál es y justificar. Proponer una solución para evitar la violación del principio (no es necesario escribir el código).
+
+\begin{lstlisting}
+public class App {
+  public void mostrarMenu(String usuario, String contrasena) {
+    Cuenta c = Cuenta.buscar(usuario);
+    if (c == null || !c.getContrasena().equals(contrasena)) {
+      System.out.println("Usuario o contrasena incorrectos");
+      return;
+    }
+    System.out.println("Bienvenido " + usuario);
+  }
+
+  public void mostrarDatosPersonales(String usuario, String contrasena) {
+    Cuenta c = Cuenta.buscar(usuario);
+    if (c == null || !c.getContrasena().equals(contrasena)) {
+      System.out.println("Usuario o contrasena incorrectos");
+      return;
+    }
+    System.out.println("Perfil de " + usuario + ":")
+    // ...
+  }
+}
+
+public class Cuenta {
+  public String getUsuario() { ... }
+  public String getContrasena() { ... }
+
+  public static Cuenta buscar(String usuario) { ... }
+}
+\end{lstlisting}
+
+\textbf{Solución:}
+
+Sea viola TDA y DRY.
+
+Cuenta debería implementar un método estático que se encargue de preguntar y hacer las validaciones pertinentes y que cada método, como \texttt{mostrarMenu}, \texttt{mostrarDatosPersonales}, u otro, llame directamente a este método validador.
+
 \newpage
 
 \section{Ejercicio de Programación Orientada a Eventos y JavaFX}
@@ -1415,6 +1454,50 @@ Cuando el usuario selecciona un nombre en el ListView, el botón “Quitar” se
 selección) gracias al binding con la propiedad disableProperty.
 
 Al presionar el botón “Quitar”, el nombre seleccionado se elimina de la lista, mediante el handler asociado al evento onAction.
+
+\subsection{Ejercicio 4}
+Dado el siguiente código JavaFX, explicar brevemente el funcionamiento del programa, en términos de programación GUI y orientada a eventos. ¿Qué sucede cuando el usuario interactúa con la interfaz? ¿Cómo se logra este comportamiento?
+
+\begin{lstlisting}
+public class App extends Application {
+    @Override
+    public void start(Stage stage) {
+        Group root = new Group();
+        Scene scene = new Scene(root, 200, 200);
+
+        scene.setOnMouseClicked(e -> {
+            Circle pelota = new Circle(10, Color.BLUE);
+            pelota.setLayoutX(e.getSceneX());
+            pelota.setLayoutY(e.getSceneY());
+
+            root.getChildren().add(pelota);
+            AnimationTimer t = new AnimationTimer() {
+                double velocidad = 0;
+
+                @Override
+                public void handle(long l) {
+                    if (pelota.getLayoutY() > scene.getHeight()) {
+                        root.getChildren().remove(pelota);
+                        this.stop();
+                    }
+                    pelota.setLayoutY(pelota.getLayoutY() + velocidad);
+
+                    velocidad += 0.001;
+                }
+            };
+            t.start();
+        });
+
+        stage.setScene(scene);
+        stage.show();
+    }
+}
+\end{lstlisting}
+
+\textbf{Solución:}
+
+
+
 \newpage
 
 \section{Ejercicio de Prolog}
@@ -1451,6 +1534,14 @@ X = d.
 
 \textbf{Solución:}
 
+\begin{lstlisting}
+% Caso base
+ultimo([X], X).
+
+% Caso recursivo
+ultimo([_|T], X) :- ultimo(T, X).
+\end{lstlisting}
+
 \subsection{Ejercicio 3}
 Dado el siguiente código Prolog,
 \begin{enumerate}
@@ -1464,7 +1555,35 @@ Dado el siguiente código Prolog,
 2  contiene(X, [X|_]).
 \end{verbatim}
 
+\subsection{Ejercicio 4}
 
+Escribir en Prolog la regla \texttt{repetido/2} que dado un valor y una lista determina si el valor aparece al menos 2 veces en la lista.
+
+\begin{lstlisting}
+?- repetido(c, [a, b, c, d, b]).
+false.
+?- repetido(b, [a, b, c, d, b]).
+true.
+\end{lstlisting}
+
+\noindent Se permite utilizar la regla estándar \texttt{member/2}:
+
+\begin{lstlisting}
+?- member(d, [a, b, c]).
+false.
+?- member(b, [a, b, c]).
+true.
+\end{lstlisting}
+
+\textbf{Solución:}
+
+\begin{lstlisting}
+% Caso base
+repetido(X, [X|T]) :- member(X, T).
+
+% Caso recursivo
+repetido(X, [_|T]) :- repetido(X, T).
+\end{lstlisting}
 
 \newpage
 
@@ -1538,6 +1657,20 @@ Libres: $y$; Ligadas: $x, w, z$.
     &\to_\beta (\lambda w. (\lambda z. z \ y) \ w) \ && \text{[Sustitución: } x \mapsto (\lambda z. z \ y) \text{]} \\
     &\to_\beta \lambda w.\ w \ y  && \text{[Sustitución: } z \mapsto w\text{]} \\
 \end{align*}
+
+\subsection{Ejercicio 4}
+Dada la siguiente expresión lambda,
+\begin{enumerate}
+    \item[a)] Identificar las variables libres y ligadas.
+    \item[b)] Mostrar los pasos de reducción usando orden normal ($\beta$-redex más externa desde la izquierda) hasta llegar a la forma normal (si existe). Aplicar reducciones $\alpha$ según sea necesario para evitar conflictos de nombres.
+\end{enumerate}
+
+\[
+((\lambda x.\, (x\ (x\ w)))\ ((\lambda y.\, (y\ v))\ w))
+\]
+
+\textbf{Solución:}
+
 
 \newpage
 
@@ -1653,8 +1786,193 @@ Dado el siguiente código Clojure,
 
 (d) Definición de clausura al principio de la unidad. La función \texttt{fn [x]} captura \texttt{factor} de \texttt{multiplicador}.
 
+\subsection{Ejercicio 3}
+Explicar en términos de programación funcional el funcionamiento del siguiente código en Clojure. Para cada una de las funciones involucradas, describir su propósito y cómo contribuye al resultado final, e indicar si son puras/impuras y si son de orden superior.
+
+\begin{lstlisting}
+(reduce * (take 4 (repeat 2)))
+;; resultado: 16
+\end{lstlisting}
+
+\textbf{Solución:}
+
+
+
 \newpage
 
 \section{Ejercicio de Concurrencia}
+
+\subsection{Ejercicio 1}
+Dado el siguiente código Java,
+\begin{enumerate}
+    \item[a)] Explicar cómo funciona el programa. ¿Qué ventaja tiene esta implementación sobre una suma lineal?
+    \item[b)] ¿La salida es determinística? Justificar.
+\end{enumerate}
+
+\vspace{0.3cm}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\underline{Sumador.java}
+\begin{lstlisting}
+import java.util.concurrent.RecursiveTask;
+
+public class Sumador extends RecursiveTask<Integer> {
+  private static final int UMBRAL = 2;
+  private final int[] arr;
+  private final int inicio, fin;
+
+  public Sumador(int[] arr, int inicio, int fin) {
+    this.arr = arr;
+    this.inicio = inicio;
+    this.fin = fin;
+  }
+
+  @Override
+  protected Integer compute() {
+    if (fin - inicio <= UMBRAL) {
+      int suma = 0;
+      for (int i = inicio; i < fin; i++)
+        suma += arr[i];
+      return suma;
+    }
+    int medio = (inicio + fin) / 2;
+    Sumador izq = new Sumador(arr, inicio, medio);
+    Sumador der = new Sumador(arr, medio, fin);
+    izq.fork();
+    return der.compute() + izq.join();
+  }
+}
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\underline{Main.java}
+\begin{lstlisting}[firstnumber=35]
+import java.util.concurrent.ForkJoinPool;
+
+public class Main {
+  public static void main(String[] args) {
+    int[] arr = {1, 2, 3, 4, 5, 6, 7, 8};
+    ForkJoinPool pool = new ForkJoinPool();
+    System.out.println(
+      pool.invoke(
+        new Sumador(arr, 0, arr.length)
+      )
+    );
+  }
+}
+\end{lstlisting}
+\end{minipage}
+
+\textbf{Solución:}
+
+a)
+
+Este algoritmo permite sumar todos los elementos de una lista e imprime el resultado de dicha suma. Esto se hace usando el patrón Fork/Join, inspirado en la técnica \textit{División y Conquista}. El programa va dividiendo a la mitad el arreglo hasta llegar al caso base de dos elementos, lanzando un Thread en cada partición y resolviendo en forma paralela hasta llegar al caso base de dos elementos, donde se suma secuencialmente. La mitad izquierda se delega al pool con \texttt{fork()} y la mitad derecha se computa en el hilo actual usando \texttt{compute()}. Por último, \texttt{izq.join()} espera y obtiene el resultado del hilo delegado.
+
+La principal ventaja es que esta implementación permite paralelizar la ejecución del algoritmo, logrando un \underline{mejor uso de los cores de la CPU} y \underline{reduciendo los tiempos de espera}\\ \underline{para arreglos grandes}.
+
+b)
+
+Sí, la salida es determinística, \textit{debido a las propiedades de la suma}, aunque el \textbf{orden de ejecución de los hilos no es determinística}.
+
+\subsection{Ejercicio 2}
+Dado el siguiente código Java,
+\begin{enumerate}
+    \item[a)] Dibujar un diagrama de clases que muestre todas las clases/interfaces involucradas (salvo \texttt{Object}) y sus relaciones. No es necesario incluir los atributos y métodos, a menos que sean relevantes para mostrar las relaciones entre las clases.
+    \item[b)] Justificar: ¿La salida del programa es determinística?
+    \item[c)] El \texttt{println} en la línea 18 de \texttt{Main.java} nunca se ejecuta. ¿Por qué? ¿En qué estado queda cada uno de los hilos?
+\end{enumerate}
+
+\vspace{0.3cm}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\underline{Productor.java}
+\begin{lstlisting}
+public class Productor extends Thread {
+  ArrayBlockingQueue<String> queue;
+
+  public Productor(ArrayBlockingQueue<String> queue) {
+    this.queue = queue;
+  }
+
+  @Override
+  public void run() {
+    for (int i = 0; i < 5; i++) {
+      String item = "Item " + i + " desde " +
+      Thread.currentThread().getName();
+      queue.put(item);
+    }
+  }
+}
+\end{lstlisting}
+
+\underline{Mundo.java}
+\begin{lstlisting}
+public class Consumidor extends Thread {
+  ArrayBlockingQueue<String> queue;
+
+  public Consumidor(ArrayBlockingQueue<String> queue) {
+    this.queue = queue;
+  }
+
+  @Override
+  public void run() {
+    while (true) {
+      String item = queue.take();
+      System.out.println("Consumido: " + item);
+    }
+  }
+}
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\underline{Main.java}
+\begin{lstlisting}
+public class Main {
+  public static void main(String[] args) {
+
+    ArrayBlockingQueue<String> q = new
+    ArrayBlockingQueue<>(10);
+    Productor productor1 = new Productor(q);
+    Productor productor2 = new Productor(q);
+    Consumidor consumidor = new Consumidor(q);
+
+    productor1.start();
+    productor2.start();
+    consumidor.start();
+
+    productor1.join();
+    productor2.join();
+    consumidor.join();
+
+    System.out.println("Listo.");
+  }
+}
+\end{lstlisting}
+\end{minipage}
+
+\textbf{Solución:}
+
+a)
+
+\begin{center}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\textwidth]{uml5.png}
+    \end{figure}
+\end{center}
+
+b)
+
+No, la salida no es determinística, ya que depende del orden de ejecución de los threads, y estos se ejecutan de una manera no determinística, dependiendo del scheduller.
+
+c)
+
+No se ejecuta, esto se debe a que, a pesar de que se lanzan los hilos \texttt{productor1}, \texttt{productor2} y \texttt{consumidor}, y que los hilos \texttt{productor1} y \texttt{productor2} terminan correctamente, el \texttt{while (true)} del thread \texttt{consumidor} hace que este nunca termine, debido a que el método \texttt{join} hace esperar al hilo actual a que termine \texttt{consumidor}.
+
 
 \end{document}
