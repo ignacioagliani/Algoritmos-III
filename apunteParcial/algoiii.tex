@@ -1496,7 +1496,18 @@ public class App extends Application {
 
 \textbf{Solución:}
 
+Al inicio, se crea un nuevo grupo y escena.
 
+Luego, cuando el usuario hace click en cualquier lugar de la escena, se lanza un evento \texttt{MouseClicked} y ejecutan un handler el cual:
+\begin{itemize}
+    \item Crea una pelota de radio 10 y color azul en el lugar que el usuario hizo el click.
+    \item Agrega esta pelota a la raiz para que sea visible.
+    \item Lanza un AnimationTimer que en cada cuadro de animación, ejecuta un handler en el que:
+    \begin{itemize}
+        \item La pelota comienza a caer, aumentando su velocidad y actualizando su posición en la escena en el eje $y$.
+        \item Cuando la pelota ya no sea visible, se elimina a la pelota de la raiz y se detiene la animación.
+    \end{itemize}
+\end{itemize} 
 
 \newpage
 
@@ -1522,6 +1533,11 @@ Dado el siguiente programa Prolog que describe vuelos directos y rutas entre ciu
 \end{verbatim}
 
 \textbf{Solución:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{pl1.png}
+\end{figure}
 
 \subsection{Ejercicio 2}
 
@@ -1555,6 +1571,30 @@ Dado el siguiente código Prolog,
 2  contiene(X, [X|_]).
 \end{verbatim}
 
+\textbf{Solución:}
+
+(a)
+
+Primero, Prolog va explorando recursivamente hasta que la lista está vacía. Luego, va haciendo backtraking: con la lista [] va a fallar, con [c] (a=c) va a fallar, con [b, c] (a=b) va a fallar y con [a, b, c] (a=a) va a devolver True.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{pl2.png}
+\end{figure}
+
+(b)
+
+Sí, el resultado es el esperado. Va a ser True porque el elemento está en la lista.
+
+(c)
+
+El resultado va a ser el mismo, pero se va a encontrar en otro orden. En este caso va a ser más eficiente, porque va a encontrar a la primera que [a, b, c] (a=a). Después va a exporar [b, c], pero va a fallar porque no es verdadero que a = b, lo mismo va a pasar al ver [c] y [].
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{pl3.png}
+\end{figure}
+
 \subsection{Ejercicio 4}
 
 Escribir en Prolog la regla \texttt{repetido/2} que dado un valor y una lista determina si el valor aparece al menos 2 veces en la lista.
@@ -1584,6 +1624,52 @@ repetido(X, [X|T]) :- member(X, T).
 % Caso recursivo
 repetido(X, [_|T]) :- repetido(X, T).
 \end{lstlisting}
+
+\subsection{Ejercicio 5}
+
+\begin{minipage}[t]{0.48\textwidth}
+Dada la siguiente base de datos Prolog:
+\begin{enumerate}
+    \item[a)] ¿Qué resultados devuelve la consulta \texttt{?- recomendada(toy\_story, X).}? Indicar todas las soluciones en el orden en que Prolog las encontraría, y justificar.
+    \item[b)] Definir un predicado \texttt{colegas(D1, D2)} que sea cierto si \texttt{D1} y \texttt{D2} son directores distintos que dirigieron alguna película del mismo género (por ejemplo, \texttt{colegas(nolan, wachowski)} debería ser cierto).
+\end{enumerate}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\underline{peliculas.pl}
+\begin{lstlisting}
+pelicula(toy_story, animacion, lasseter).
+pelicula(cars, animacion, lasseter).
+pelicula(pulp_fiction, crimen, tarantino).
+pelicula(kill_bill, crimen, tarantino).
+pelicula(interstellar, ciencia_ficcion, nolan).
+pelicula(matrix, ciencia_ficcion, wachowski).
+
+recomendada(P1, P2) :-
+  pelicula(P1, G, _),
+  pelicula(P2, G, _),
+  P1 \= P2.
+
+recomendada(P1, P2) :-
+  pelicula(P1, _, D),
+  pelicula(P2, _, D),
+  P1 \= P2.
+\end{lstlisting}
+\end{minipage}
+
+\textbf{Solución:}
+
+(a)
+
+Primero se buscan las peliculas de diferente nombre y mismo género. Luego, se buscan las películas de distinto nombre y mismo director. Se encuentran en este orden:
+\begin{itemize}
+    \item \texttt{cars} (por mismo género).
+    \item \texttt{cars} (por mismo director).
+\end{itemize}
+
+(b)
+
+\texttt{colegas(D1, D2) :- pelicula(\_, X, D1), pelicula(\_, X, D2), D1 $\backslash $= D2.}
 
 \newpage
 
@@ -1666,11 +1752,79 @@ Dada la siguiente expresión lambda,
 \end{enumerate}
 
 \[
-((\lambda x.\, (x\ (x\ w)))\ ((\lambda y.\, (y\ v))\ w))
+((\lambda x.\, (x\ (x\ w) \ x))\ ((\lambda y.\, (y\ v)\ y)\ w))
 \]
 
 \textbf{Solución:}
 
+Variables ligadas: $x, y$; variables libres: $v, w$.
+
+\begin{align*}
+    &((\lambda x.\, (x\ (x\ w) \ x))\ ((\lambda y.\, (y\ v)\ y)\ w)) \\
+    &(\lambda x.\, x\ (x\ w) \ x)\ ((\lambda y.\, y\ v\ y)\ w) \ \\
+    &\to_\beta ((\lambda y.\, y\ v\ y)\ w)\ ( ((\lambda y.\, y\ v\ y)\ w) \ w ) \ ((\lambda y.\, y\ v\ y)\ w)\  && \text{[Sustitución: } x \mapsto ((\lambda y.\, y\ v\ y)\ w) \text{]} \\
+    &\text{Acomodo expresión} \\
+    &(\lambda y.\, y\ v\ y)\ w\ ( (\lambda y.\, y\ v\ y)\ w \ w ) \ ((\lambda y.\, y\ v\ y)\ w)\ \\
+    &\to_\beta w\ v\ w \ ((\lambda y.\, y\ v\ y)\ w \ w) \ ((\lambda y.\, y\ v\ y)\ w)\  && \text{[Sustitución: } y \mapsto w \text{]} \\
+    &\to_\beta w\ v\ w \ ( w\ v\ w \ w) \ ((\lambda y.\, y\ v\ y)\ w)\  && \text{[Sustitución: } y \mapsto w \text{]} \\
+    &\to_\beta w\ v\ w \ ( w\ v\ w \ w) \ (w\ v\ w) \  && \text{[Sustitución: } y \mapsto w \text{]} \\
+\end{align*}
+
+\subsection{Ejercicio 5}
+Dadas las siguientes definiciones en Cálculo Lambda:
+\begin{itemize}
+    \item \texttt{TRUE\ \ = $\lambda$x.$\lambda$y.x}
+    \item \texttt{FALSE = $\lambda$x.$\lambda$y.y}
+    \item \texttt{NOT\ \ \ = $\lambda$p.p FALSE TRUE}
+\end{itemize}
+
+\noindent Realizar el seguimiento paso a paso de la reducción de la siguiente expresión hasta llegar a su forma normal:
+
+\texttt{
+NOT FALSE
+}
+
+\noindent Indicar en cada paso qué reducción se está aplicando.
+
+\textbf{Solución:}
+
+\begin{align*}
+    &\texttt{NOT FALSE}\\
+    &(\lambda p.p\ \texttt{ FALSE TRUE}) \ (\lambda x. \lambda y.y)\\
+    &(\lambda p.\underline{p}\ (\lambda x.\lambda y.y)\ (\lambda x. \lambda y.x)) \ \underline{(\lambda x. \lambda y.y)} \\
+    &\to_\beta (\lambda \underline{x}. \lambda y.y)\ \underline{(\lambda x.\lambda y.y)}\ (\lambda x. \lambda y.x) \ *  && \text{[Sustitución: } p \mapsto (\lambda x. \lambda y.y) \text{]}\\
+    &\to_\beta (\lambda \underline{y}.y)\ \underline{(\lambda x. \lambda y.x)} \  &&  \text{[Sustitución: } x \mapsto (\lambda x.\lambda y.y) \text{]}  \\
+    &\to_\beta \lambda x. \lambda y.x  && \text{[Sustitución: } y \mapsto (\lambda x. \lambda y.x) \text{]}
+\end{align*}
+$*$: notar que no hay ningún $x$ para remplazar.
+
+\subsection{Ejercicio 6}
+
+Dada la siguiente expresión lambda,
+\begin{enumerate}
+    \item[a)] Identificar las variables libres y ligadas.
+    \item[b)] Mostrar los pasos de reducción usando orden normal ($\beta$-redex más externa desde la izquierda) hasta llegar a la forma normal (si existe). Aplicar reducciones $\alpha$ según sea necesario para evitar conflictos de nombres.
+\end{enumerate}
+
+\[
+(\lambda x\ f.\, f\ x)\ (\lambda q.\, f)\ (\lambda a.\, a\ a)
+\]
+
+\textbf{Solución:}
+
+(b)
+\begin{align*}
+    &(\lambda x\ f.\, f\ x)\ (\lambda q.\, f)\ (\lambda a.\, a\ a) && \text{[$\alpha$-Reducción: } f \mapsto w \text{]}\\
+    &\to_\alpha (\lambda x. \lambda w.\, w\ x)\ (\lambda q.\, f)\ (\lambda a.\, a\ a) && \text{[Sustitución: } x \mapsto (\lambda q.\, f) \text{]}\\
+    &\to_\beta  (\lambda w.\, w\ (\lambda q.\, f))\ (\lambda a.\, a\ a) && \text{[Sustitución: } w \mapsto (\lambda a.\, a\ a) \text{]}\\
+    &\to_\beta  (\lambda a.\, a\ a)\ (\lambda q.\, f) \ && \text{[Sustitución: } a \mapsto (\lambda q.\, f) \text{]}\\
+    &\to_\beta  (\lambda q.\, f) (\lambda q.\, f) \ && \text{[Sustitución: } q \mapsto (\lambda q.\, f) \text{]}\\
+    &\to_\beta f
+\end{align*}
+
+(a)
+
+Variables ligadas: $x, w, q, a$. Variables libres: $f$.
 
 \newpage
 
@@ -1796,11 +1950,137 @@ Explicar en términos de programación funcional el funcionamiento del siguiente
 
 \textbf{Solución:}
 
+\texttt{repeat} devuelve una secuencia perezosa repitiendo el valor 2. Es pura porque el resultado siempre es determinístico (siempre produce una secencia perezosa con el número pasado por parámetro) y no es de orden superior, porque no devuelve ni toma como argumento una función.
 
+(2 2 2 2 2 ...)
+
+\text{take} toma los 4 primeros elementos de esa secuencia. Es pura porque es deterministica (dada cualquier secuencia siempre toma los primeros $n$ elementos) y no produce efectos colaterales. No es de orden superior, al igual que \texttt{repreat}, porque no devuelve ni toma como parametros funciones.
+
+(2 2 2 2)
+
+\texttt{reduce} reduce la secuencia a un solo número, multiplicando y consumiento estos elementos:
+
+(2 2 2 2) $->$ (4 2 2) $->$ (8 2) $->$ 16
+
+Es pura: no produce efectos colaterales y su comportamiento es determinístico.
+
+Es de orden superior, porque acepta como parametro una función para reducir una secuencia. En este caso, la función es * (que es pura).
+
+\subsection{Ejercicio 4}
+
+Dado el siguiente código Clojure:
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\underline{sensores.clj}
+\begin{lstlisting}
+(def mediciones
+  [{:sensor "A" :temp 20}
+   {:sensor "B" :temp 25}
+   {:sensor "A" :temp 22}
+   {:sensor "C" :temp 18}])
+
+(defn misterio1 [limite datos]
+  (filter #(> (:temp %) limite) datos))
+
+(defn misterio2 [datos]
+  (map :sensor datos))
+
+(defn misterio3 [datos]
+  (let [ts (map :temp datos)]
+    (/ (reduce + ts) (count ts))))
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.55\textwidth}
+\begin{enumerate}
+    \item[a)] Explicar, utilizando conceptos y terminología de programación funcional, qué hace \texttt{misterio1}. ¿Cuál sería un nombre más descriptivo para esta función?
+    \item[b)] Repetir el punto anterior para \texttt{misterio2}.
+    \item[c)] Repetir el punto anterior para \texttt{misterio3}.
+    \item[d)] ¿Son estas funciones ``puras''? Justificar brevemente analizando si dependen de algún estado global o si producen efectos colaterales.
+\end{enumerate}
+\end{minipage}
+
+\textbf{Solución:}
+
+\begin{itemize}
+    \item \texttt{misterio1}:
+    \begin{itemize}
+        \item ¿Qué hace? En la función hay un \texttt{filter func sec}. Esta devuelve una secuencia perezosa. La secuencia devuelta es un subconjunto de \texttt{sec} que pasa el filtro impuesto por la función \texttt{func}. La función \texttt{misterio1} devuelve la secuencia filtrada.
+        
+        \texttt{misterio1} recibe \texttt{límite} (un número) y \texttt{datos} una lista de mapas y se queda con aquellos elementos de \texttt{datos} que superen a \texttt{limite}.
+        \item Mejor nombre: \texttt{filtrar-por-temperatura-alta}
+        \item ¿Es pura? Sí, porque \texttt{filter} es una función pura y la función anónima pasada a \texttt{filter} también lo es.
+        \item \textit{Cositas del lenguaje Clojure a destacar:}
+        \begin{itemize}
+            \item $\%$ en la función anónima: es una forma de acceder al primer argunmento (datos) de la función anónima. Otro ejemplo: \texttt{(\#(+ \ \% \ \%2 ) 3 4)  ; => 7}
+        \end{itemize}
+    \end{itemize}
+    \item \texttt{misterio2}:
+    \begin{itemize}
+        \item ¿Qué hace? Crea una secuencia perezosa con los nombres de los sensores, a partir de la lista de mapas que recibe por parametro.
+        \item Mejor nombre: \texttt{generar-secuencia-nombre-sensores}
+        \item ¿Es pura? Sí, porque simplemente usa la función \texttt{map} (que es pura) y devuelve el resultado.
+    \end{itemize}
+    \item \texttt{misterio3}:
+    \begin{itemize}
+        \item ¿Qué hace? Rebibe una lista de mapas \texttt{datos}, crea una variable \texttt{ts}, donde con el uso de \texttt{map} se genera una secuencia perezosa con las temperaturas. Con el uso de \texttt{reduce + sec} reducimos la secuencia a un solo número, el cual va a ser el resultado de sumar todos los elementos de la secuancia. A este resultado, se lo divide por la cantidad total de los elementos en la secuancia, obteniendo así el promedio de temperaturas.
+        \item Mejor nombre: \texttt{obtener-temperatura-promedio}.
+        \item ¿Es pura? Sí, esta es una función que solo hace uso de funciones puras.
+    \end{itemize}
+    \item Pureza: todas las funciones son puras. Ninguna modifica ni depende de un estado global (solo operan con estructuras recibidas por parámetro sin alterar las originales) y no causan efectos colaterales (como IO).
+\end{itemize}
+
+\subsection{Ejercicio 5}
+Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(defn transformar [n xs]
+  (map (fn [x] (* x 2))
+       (filter (fn [x] (> x n)) xs)))
+
+(defn calcular [n xs]
+  (reduce + (transformar n xs)))
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] ¿Cuál es el resultado de ejecutar \texttt{(calcular 5 [2 8 4 10])}? Mostrar el resultado intermedio de \texttt{transformar}.
+    \item[b)] Suponga que \texttt{xs} es una secuencia infinita (ej: \texttt{(range)}).
+    \begin{itemize}
+        \item ¿La llamada \texttt{(take 5 (transformar 10 (range)))} termina? Justificar.
+        \item ¿La llamada \texttt{(calcular 10 (range))} termina? Justificar.
+    \end{itemize}
+\end{enumerate}
+
+\textbf{Solución:}
+
+(a)
+
+La función \texttt{transformar} recibe un número \texttt{n} y una secuencia \texttt{xs}. Esta devuelve una secuencia transformada: de la lista \texttt{xs} se queda con los mayores a \texttt{n} y a ellos los multiplica por 2.
+
+Se recibe \texttt{n = 5; xs = [2 8 4 10]}.
+
+Se descartan los menores o iguales a 5: [8, 10].
+
+Se los multiplica por 2: [16, 20].
+
+Luego, \texttt{calcular} los reduce a un solo número, sumando los elementos de esta secuencia:
+
+16 + 20 = 36
+
+(b)
+\begin{itemize}
+    \item \texttt{(take 5 (transformar 10 (range)))}: \underline{termina}. \texttt{map} y \texttt{filter} son perezosos. Devuelven secuencias perezosas. \texttt{take} va a tomar los 5 primero elementos de la secuencia perezosa que devuelve \texttt{transformar}.
+    \item \texttt{(calcular 10 (range))}: no termina. a pesar que \texttt{transformar} devuelve secuencias perezosas, \texttt{reduce} no tiene un límite como \texttt{take} y se va a ejecutar infinitamente.
+\end{itemize}
 
 \newpage
 
 \section{Ejercicio de Concurrencia}
+
+Átomo (\texttt{atom}): referencia mutable que permite gestionar el estado compartido, síncrono e independiente de forma segura entre múltiples hilos de ejecución.
+
+\texttt{doall} (impura): 
 
 \subsection{Ejercicio 1}
 Dado el siguiente código Java,
@@ -1974,5 +2254,81 @@ c)
 
 No se ejecuta, esto se debe a que, a pesar de que se lanzan los hilos \texttt{productor1}, \texttt{productor2} y \texttt{consumidor}, y que los hilos \texttt{productor1} y \texttt{productor2} terminan correctamente, el \texttt{while (true)} del thread \texttt{consumidor} hace que este nunca termine, debido a que el método \texttt{join} hace esperar al hilo actual a que termine \texttt{consumidor}.
 
+\subsection{Ejercicio 3}
+Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(def contador (atom 0))
+
+(defn incrementar []
+  (swap! contador inc))
+
+(doall (pcalls (repeat 100 incrementar)))
+
+(println @contador)
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] Explicar en términos de \textbf{programación funcional} y \textbf{programación concurrente} qué hace el código y cuál es el valor final impreso en la última línea.
+    \item[b)] ¿Por qué se utiliza un \texttt{atom} y la función \texttt{swap!} para gestionar el valor de \texttt{contador} en lugar de una variable común?
+    \item[c)] ¿Es determinístico el valor impreso en la última línea? Justifique brevemente analizando si existe riesgo de condiciones de carrera.
+\end{enumerate}
+
+\textbf{Solución:}
+
+(a)
+
+Primero, se define un átomo con valor inicial 0. La función \texttt{incrementar} incrementa \texttt{contador} de manera atómica.
+
+Luego, se genera una secuencia perezosa con el resultado de las 100 invocaciones a incrementar (secuencia (0 1 ... 99), \texttt{atom} devuelve el valor anterior). \texttt{pcalls} lanza en un hilo separado a cada una de de estas llamadas. \texttt{doall} fuerza la evaluación de todas las llamadas concurrentes.
+
+El valor impreso al final es 100.
+
+(b)
+
+\texttt{atom} y \texttt{swap!} son herramientas que provee Clojure para manerar la concurrencia.
+
+\texttt{atom}: proporcionan una forma de gestionar estado compartido, mutable y sincrónico de manera segura.
+
+\texttt{swap!}: permite a los hilos realizar operaciones atómicas, evitando que los hilos se interfieran entre si a la hora de leer o escribir.
+
+(c)
+
+Sí, es determinístico. Esto se debe a que el uso de \texttt{atom} y \texttt{swap!} elimina el riesgo de race conditions, ya que cada hilo va a ejecutar la operación de incrementar de manera atómica. Si dos hilos intentan actualizar al mismo tiempo, uno de ellos reintentará la operación con el nuevo valor, garantizando que no se pierda ningún incremento.
+
+\subsection{Ejercicio 4}
+
+Dado el siguiente fragmento JavaFX:
+
+\underline{Controller.java}
+\begin{lstlisting}
+public class Controller {
+  @FXML
+  private Button btnProcesar;
+
+  @FXML
+  void handleProcesar(ActionEvent event) {
+    btnProcesar.setText("Procesando...");
+    try {
+      // Simulamos una tarea pesada
+      Thread.sleep(5000);
+    } catch (InterruptedException e) {
+      e.printStackTrace();
+    }
+    btnProcesar.setText("Listo!");
+  }
+}
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] Cuando el usuario hace click en el botón, ¿qué sucede con la ventana de la aplicación durante esos los próximos 5 segundos? Justificar usando términos y conceptos de Programación de Interfaces Gráficas y Programación Concurrente.
+    \item[b)] En base al análisis del punto anterior, ¿identifica algún problema en la implementación del método \texttt{handleProcesar}? ¿Cómo debería reestructurarse el método para solucionarlo? Describir la estrategia.
+\end{enumerate}
+
+\textbf{Solución:}
+
+(a) Cuando el usuario hace click sobre el botón, durante los próximos 5 segundos, la ventana de esa aplicación va a quedar congelada, ya que JavaFX corre sobre un solo Thread. Por lo tanto, se va a usar todo el hilo de JavaFX para efectuar una operación muy pesada, lo cual provoca que la aplicación se cuelgue durante esos 5 segundos.
+
+(b) Sí, el error gira en torno a que llevar a cabo una tarea sobre el mismo hilo de JavaFX no es una buena idea. Para solucionarlo, la tarea pesada debe lanzarse sobre otro hilo diferente. Para actualizar el texto del botón al finalizar, se debe volver al hilo de la UI usando Platform.runLater.
 
 \end{document}
