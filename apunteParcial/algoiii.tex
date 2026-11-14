@@ -1266,8 +1266,7 @@ public void start(Stage stage) {
 \end{tikzpicture}
 \end{center}
 
-(b) Se está vinculando con \texttt{bind} dos propiedades: el \texttt{textProperty} y \texttt{valueProperty}. Tomo como \texttt{String} el valor formateado del Slider y actualizo el Label de forma dinámica a medida que se interactúa on el deslizador.
-
+(b) Cuando el usuario desplaza el \texttt{slider}, el texto del \texttt{Label} se acualiza automáticamente. Para esto, se usa el mecanismo de \texttt{Binding} de \texttt{JavaFX}: la propiedad destino (el \texttt{textProperty} del \texttt{label}) se suscribe a los cambios de la propiedad origen (\texttt{valueProperty} de \texttt{slider}).
 \subsection{Ejercicio 2}
 
 Dado el siguiente código JavaFX:
@@ -1671,6 +1670,80 @@ Primero se buscan las peliculas de diferente nombre y mismo género. Luego, se b
 
 \texttt{colegas(D1, D2) :- pelicula(\_, X, D1), pelicula(\_, X, D2), D1 $\backslash $= D2.}
 
+\subsection{Ejercicio 6}
+
+Escribir el predicado \texttt{palindromo(Lista)} que determine si la lista es palindrómica. Por ejemplo: \texttt{?- palindromo([n, e, u, q, u, e, n])} debe dar verdadero.
+
+\textbf{Solución:}
+
+\begin{lstlisting}
+primero([H|_], H).
+
+ultimo([X], X).
+ultimo([_|T], X) :- ultimo(T, X).
+
+sin_ultimo([_], []). % si le queda un solo elemento, devolver lista vacia.
+sin_ultimo([H|T], [H|R]) :- sin_ultimo(T, R). % Conserva el primero. Cuando llega al ultimo, corta.
+
+palindromica([]).
+palindromica([_]).
+palindromica([H|T]) :- primero([H|T], X), ultimo([H|T], X), sin_ultimo(T, ListaSinPrimeroNiUltimo), palindromica(ListaSinPrimeroNiUltimo).
+\end{lstlisting}
+
+o también, \texttt{palindromica(L) :- reverse(L, L).}
+
+\subsection{Ejercicio 7}
+Una lista es duplicada si está compuesta por dos bloques consecutivos de los mismos elementos. Por ejemplo \texttt{[a, b, c, a, b, c]} es duplicada. Escribir un predicado \texttt{duplicada(Lista)} que determine si la lista es duplicada o no.
+
+\textbf{Solución:}
+
+\begin{lstlisting}
+duplicada([]).
+duplicada(L) :- append(X,X,L).
+\end{lstlisting}
+
+\texttt{append(L1, L2, L1L2)}: sirve para concatenar L1 con L2:
+\begin{lstlisting}
+append([1, 2], [3, 4], X).
+X = [1, 2, 3, 4].
+\end{lstlisting}
+O para verificar que sublistas estén el listas.
+\begin{lstlisting}
+?- append([1, 2], _, [1, 2, 3, 4]).
+true.
+\end{lstlisting}
+
+\subsection{Ejercicio 8}
+Dada la siguiente base de datos Prolog, dibujar el árbol de búsqueda e indicar el resultado de la consulta:
+
+\begin{lstlisting}
+?- lo_quiero(X).
+\end{lstlisting}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\begin{lstlisting}
+es_nuevo(iphone_13).
+es_nuevo(galaxy_s21).
+es_potente(iphone_13).
+es_potente(pixel_6).
+es_barato(galaxy_s21).
+es_barato(pixel_6).
+
+lo_quiero(X) :- es_nuevo(X), es_potente(X), es_barato(X).
+\end{lstlisting}
+\end{minipage}
+
+\textbf{Solución:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{arbolPL.png}
+\end{figure}
+
 \newpage
 
 \section{Ejercicio de Cálculo Lambda}
@@ -1825,6 +1898,22 @@ Dada la siguiente expresión lambda,
 (a)
 
 Variables ligadas: $x, w, q, a$. Variables libres: $f$.
+
+\subsection{Ejercicio 7}
+
+Reducir la siguiente expresi\'on lambda a su forma normal (utilizando orden normal y orden aplicativo):
+
+\[ (\lambda x\ y.\ y\ x)\ ((\lambda x.\ x)\ ((\lambda z.\ w)\ u))\ ((\lambda y.\ y)\ v) \]
+
+\textbf{Solución:}
+\begin{align*}
+    &(\lambda \underline{x}. \ \lambda y.\ y\ x)\ \underline{((\lambda x.\ x)\ ((\lambda z.\ w)\ u))}\ ((\lambda y.\ y)\ v) && \text{[Sustitución: } x \mapsto ((\lambda x.\ x)\ ((\lambda z.\ w)\ u)) \text{]}\\
+    &\to_\beta (\lambda \underline{y}.\ y\ ((\lambda x.\ x)\ ((\lambda z.\ w)\ u)))\ \underline{((\lambda y.\ y)\ v)} && \text{[Sustitución: } y \mapsto ((\lambda y.\ y)\ v) \text{]}\\
+    &\to_\beta (\lambda \underline{y}.\ y)\ \underline{v}\ ((\lambda x.\ x)\ ((\lambda z.\ w)\ u))\  && \text{[Sustitución: } y \mapsto v \text{]}\\
+    &\to_\beta v\ ((\lambda \underline{x}.\ x)\ \underline{((\lambda z.\ w)\ u)})\  && \text{[Sustitución: } x \mapsto ((\lambda z.\ w)\ u) \text{]}\\
+    &\to_\beta v\ ((\lambda \underline{z}.\ w)\ \underline{u})\  && \text{[Sustitución: } z \mapsto u \text{]}\\
+    &\to_\beta v \ w
+\end{align*}
 
 \newpage
 
@@ -2074,6 +2163,36 @@ Luego, \texttt{calcular} los reduce a un solo número, sumando los elementos de 
     \item \texttt{(calcular 10 (range))}: no termina. a pesar que \texttt{transformar} devuelve secuencias perezosas, \texttt{reduce} no tiene un límite como \texttt{take} y se va a ejecutar infinitamente.
 \end{itemize}
 
+\subsection{Ejercicio 6}
+
+Utilizando terminología del paradigma de la Programación Funcional, explique la evaluación de la siguiente expresión escrita en Clojure e indique el resultado:
+
+\begin{enumerate}
+    \item[a)]
+    \begin{lstlisting}[frame=single]
+(- (reduce + (filter #(< % 0) (map #(int (Math/signum (float %))) [5 -4 3 0 -2 8 -3]))))
+    \end{lstlisting}
+    \item[b)] Justifique cuál es el error algorítmico que afecta negativamente la eficiencia del código anterior.
+\end{enumerate}
+
+\textbf{Solución:}
+
+\textit{Antes:} \texttt{int} (castea a int), \texttt{signum} (función signo: 1 si $>$0 o -1 si $<$0. 0 en otro caso), \texttt{float} (castea a float). 
+
+(a)
+
+Se recibe un vector de números. Se castea cada número de la lista a float para después llamar a la función signo de dicho número. Al resultado de la función signo se lo vuelve a castear a int. Como esto se hace para cada número, \texttt{map} termina devolviendo una secuencia perezosa de 0, 1 o -1 (dependiendo los resultados). Luego, con el uso de \texttt{filter}, nos quedamos solo con los negativos, devolviendo a estos en una secuencia perezosa. Con \texttt{reduce}, consumimos todos los elementos sumandolos. Por último, el resultado de esta suma lo convertimos en negativo.
+\begin{lstlisting}
+[5 -4 3 0 -2 8 -3]
+(5.0 -4.0 3.0 0.0 -2.0 8.0 -3.0)
+(1 -1 1 0 -1 1 -1)
+(-1 -1 -1)
+-3
+3
+\end{lstlisting}
+El resultado es: 3.
+
+(b) El error de eficiencia está en castear a \texttt{int} la secuencia de \texttt{float}. Es mas eficiente pasarle a \texttt{filter} la secuencia de \texttt{float}, ya que funciona de la misma manera, ahorrandonos muchas operaciones.
 \newpage
 
 \section{Ejercicio de Concurrencia}
@@ -2330,5 +2449,129 @@ public class Controller {
 (a) Cuando el usuario hace click sobre el botón, durante los próximos 5 segundos, la ventana de esa aplicación va a quedar congelada, ya que JavaFX corre sobre un solo Thread. Por lo tanto, se va a usar todo el hilo de JavaFX para efectuar una operación muy pesada, lo cual provoca que la aplicación se cuelgue durante esos 5 segundos.
 
 (b) Sí, el error gira en torno a que llevar a cabo una tarea sobre el mismo hilo de JavaFX no es una buena idea. Para solucionarlo, la tarea pesada debe lanzarse sobre otro hilo diferente. Para actualizar el texto del botón al finalizar, se debe volver al hilo de la UI usando Platform.runLater.
+
+\subsection{Ejercicio 5}
+
+Dado el siguiente código Clojure,
+\begin{enumerate}
+    \item[a)] ¿Cuál o cuáles funciones (con nombre o anónimas) son puras/impuras? Justificar.
+    \item[b)] ¿Cuál o cuáles funciones (con nombre o anónimas) son de orden superior? Justificar.
+    \item[c)] ¿La salida del programa es determinística? Justificar.
+\end{enumerate}
+
+\vspace{0.3cm}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\begin{lstlisting}
+(defn con-registro [f]
+  (let [log (atom [])]
+    [log
+     (fn [x]
+       (swap! log conj x)
+       (f x))]))
+
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\begin{lstlisting}[firstnumber=8]
+(let [[log cuad] (con-registro
+                   (fn [x]
+                     (* x x)))
+      a (future (cuad 10))
+      b (future (cuad 20))
+      resultado (+ @a @b)]
+  (println "El resultado es:" resultado)
+  (println "La funcion fue invocada" (count @log)
+  "veces.")
+  (println "Log:" @log))
+\end{lstlisting}
+\end{minipage}
+
+\textbf{Solución:}
+
+\textit{¿Qué hace esta función?} Crea una variable \texttt{log}, que tiene un átomo, que es un vector.
+
+La función devuelve un vector de dos elementos: \texttt{[log (fn [x](swap! log conj x) (f x))]}. El átomo con la lista y una función anónima.
+
+Esta función anónima recibe un solo parametro. A su vez, esta función tiene dos expresiones:
+\begin{enumerate}
+    \item \texttt{(swap! log conj x)}: no se devuelve. Al invocarse esta función anónima, usando \texttt{conj}, se agrega al final del vector el elemento \texttt{x}.
+    \item \texttt{(f x)}: se devuelve. El resultado de invocar a \texttt{f} con \texttt{x}.
+\end{enumerate}
+La regla es: en una función anónima, siempre se devuelve la última expresión. Si hay una sola, se devuelve.
+
+El bloque de código de la derecha (no es una función, es un bloque de código que se ejecuta cuando se llega a esa linea), abre un bloque de \texttt{let} para definir variables:
+\begin{itemize}
+    \item \texttt{let [[log cuad] (con-registro (fn [x] (* x x)))]}: \underline{desempaqueta un vector} de dos elementos en dos variables. Estos dos elementos son lo que devuelve la invocación de \texttt{con-registro} al pasarle a esta una función anónima que eleva al cuadrado un número.
+    \item \texttt{a (future (cuad 10))}: con \texttt{future} se lanza un nuevo hilo para calcular $10^2$. Cuando se derreferencian (usando $@$, si el resultado ya está, se usa. Si no está, se bloquea el hilo principal hasta que esté el resultado). \textit{En caso de que se calculó una vez y se vuelve a llamar, la segunda llamada va a ser inmediata.}
+    \item \texttt{b (future (cuad 20))}: idem con $20^2$.
+    \item \texttt{resultado (+ @a @b)}: suma los resultados de invocar a \texttt{cuad} con sus respectivos parámetros.
+\end{itemize} 
+Luego, imprime el resultado de sumar $10^2$ con $20^2$ ($500$).
+
+\texttt{count} recibe como parametro una lista (desreferenciando \texttt{log}) e imprime la cantidad de elementos que tiene (2 elementos).
+
+En la última línea, al hacer \texttt{println} de la lista, puede salir \texttt{[10 20]} o \texttt{[20 10]}. Eso no es detérministico. Depende de que Thread se ejecutó primero.
+
+(a)
+
+\begin{itemize}
+    \item \texttt{con-registro}: no es pura. El uso de \texttt{atom} hace a la función impura, ya que cada vez que se llama a \texttt{con-registro} con la misma función, se crea un átomo distinto (no es determinístico).
+    \item \texttt{anónima} en \texttt{con-registro}: es impura. \texttt{swap!} permite modificar el valor del átomo (lo cual es un side-effect).
+    \item \texttt{anónima} en bloque: es pura. Solo multiplica dos números usando la función \texttt{*}, que es pura.
+\end{itemize}
+
+(b)
+
+\begin{itemize}
+    \item \texttt{con-registro}: Es de orden superior. Recibe la función \texttt{f} por parámetro. Deolver un vector con una función \textbf{no} la hace de orden superior.
+    \item \texttt{anónima} en \texttt{con-registro}: no es de orden superior. No recibe ni devuelve funciones.
+    \item \texttt{anónima} en bloque: no es de orden superior. Solo multiplica dos números. No recibe por parámetro funciones ni las devuelve.
+\end{itemize}
+
+(c)
+
+No es deterministica. A pesar de que el resultado sea el mismo, la lista a imprimir puede no ser igual.
+
+\subsection{Ejercicio 6}
+
+Sean las clases \texttt{CuentaBancaria} y \texttt{Transaccion}. ¿Es la implementación \textit{thread-safe}? Si deseamos ejecutar muchas transacciones en paralelo, ¿qué modificaciones habría que hacer? Implementar una simulación con N cuentas y M transacciones ejecutándose en T threads.
+
+\begin{lstlisting}
+public class CuentaBancaria {
+    private int saldo;
+
+    public int verSaldo() { return saldo }
+    public void depositar(int cantidad) { saldo += cantidad; }
+    public void extraer(int cantidad) { saldo -= cantidad; }
+}
+
+public class Transaccion {
+    private final CuentaBancaria origen;
+    private final CuentaBancaria destino;
+    private final int cantidad;
+
+    public void ejecutar() {
+        origen.extraer(cantidad);
+        destino.depositar(cantidad);
+    }
+}
+\end{lstlisting}
+
+\textbf{Solución:}
+
+No es Thread-Safe. Al lanzar muchas operaciones en paralelo, el resultado no es determinístico, ya que las operaciones no se realizan de manera atómica.
+
+Hay varias formas de arreglar esto:
+\begin{itemize}
+    \item Creando un \textit{candado}. Hay varias formas de hacerlo:
+    \begin{itemize}
+        \item Creando un atributo \texttt{Object candado} y usando \texttt{synchronized(candado)}.
+        \item Creando un atributo \texttt{ReentrantLock lock} y usar \texttt{lock.lock()} y \texttt{lock.unlock()}.
+    \end{itemize} 
+    \item Creando una variable atómica \texttt{AtomicInteger saldo} e incrementarla usando \texttt{incrementAndGet}.
+\end{itemize}
 
 \end{document}
