@@ -1506,7 +1506,59 @@ Luego, cuando el usuario hace click en cualquier lugar de la escena, se lanza un
         \item La pelota comienza a caer, aumentando su velocidad y actualizando su posición en la escena en el eje $y$.
         \item Cuando la pelota ya no sea visible, se elimina a la pelota de la raiz y se detiene la animación.
     \end{itemize}
-\end{itemize} 
+\end{itemize}
+
+\subsection{Ejercicio 5}
+
+Dado el siguiente código JavaFX, dibujar el árbol del Scene Graph resultante:
+
+\begin{lstlisting}
+BorderPane root = new BorderPane();
+root.setTop(new Label("Encabezado"));
+HBox centro = new HBox(new Button("OK"), new Button("Cancelar"));
+root.setCenter(centro);
+root.setBottom(new Label("Pie de pagina"));
+
+Scene scene = new Scene(root, 300, 200);
+stage.setScene(scene);
+stage.show();
+\end{lstlisting}
+
+\textbf{Solución:}
+
+
+\subsection{Ejercicio 6}
+Dado el siguiente código JavaFX:
+
+\begin{lstlisting}
+IntegerProperty temperatura = new SimpleIntegerProperty(20);
+IntegerProperty umbral = new SimpleIntegerProperty(30);
+BooleanBinding alerta = temperatura.greaterThan(umbral);
+
+alerta.addListener((obs, viejo, nuevo) -> {
+    System.out.println("Alerta cambio de " + viejo + " a " + nuevo);
+});
+
+temperatura.set(25);
+temperatura.set(35);
+temperatura.set(40);
+\end{lstlisting}
+
+¿Qué hace el codigo? Se crean dos IntegerProperty: temperatura (que es la temperatura inicial) y umbral (que es un umbrel máximo). Se crea un Binding booleano 'alerta': si se supera el umbral vale true. Se agrega un listener sobre alerta que imprime cada vez que ese booleano cambia de valor.
+
+\begin{enumerate}
+    \item[a)] ¿Cuántas veces se ejecuta el listener, y qué imprime cada vez? Justificar.
+
+    Se ejecuta una vez. imprime:
+
+    "Alerta cambio de false a true"
+
+    No dos veces: para que cambie dos veces, debería cambiar de true a false (poner un número más chico que el umbral).
+    
+    \item[b)] ¿Qué ventaja tiene usar un \texttt{binding} en vez de revisar manualmente \texttt{if (temperatura.get() > umbral.get())} cada vez que \texttt{temperatura} cambia?
+
+    La ventaja de usar binding es que, al vicular dos propiedades: una destino (la alerta) y otra origen (temperatura), se permite actualizar automáticamente el booleano de la alerta, independientemente de que la temperatura o el umbral cambien.
+\end{enumerate}
 
 \newpage
 
@@ -1743,6 +1795,43 @@ lo_quiero(X) :- es_nuevo(X), es_potente(X), es_barato(X).
     \centering
     \includegraphics[width=0.6\textwidth]{arbolPL.png}
 \end{figure}
+
+\subsection{Ejercicios Varios}
+
+\begin{lstlisting}
+Maximo de Una Lista
+
+maximo([X],X). % Caso base: un elemento
+maximo([H|T], MaxT) :- maximo(T, MaxT), MaxT > H. % El maximo de la cola es mas grande
+maximo([H|T], H) :- maximo(T, MaxT), H > MaxT.    % La cabeza es mas grande
+
+Contar Elementos de una lista
+
+contar([], _, 0). % Caso base. Sin elementos
+contar([H|T], X, Cant) :- contar(T, X, CantT), H = X, Cant is CantT + 1. % Caso recursivo: el elemento es igual
+contar([H|T], X, Cant) :- contar(T, X, Cant), H \= X. % Caso recursivo: el elemento es distinto.
+
+Quitar duplicados de una lista
+
+sin_duplicados([], []). % Caso base: ningun elemento.
+sin_duplicados([H|T], [H|Parcial]) :- sin_duplicados(T, Parcial), \+ member(H, Parcial). % Caso no esta.
+sin_duplicados([H|T], Lnueva) :- sin_duplicados(T, Lnueva), member(H, Lnueva). % Caso cabeza esta en lista nueva
+
+True si X es mayor que todos los elementos de una lista
+
+todos_mayores([], _).
+todos_mayores([H|T], X) :- todos_mayores(T, X), H > X.
+
+Devuelve solo el primer numero par.
+
+primer_par([H|_], H) :- 0 =:= H mod 2, !.
+primer_par([H|T], X) :- primer_par(T, X), 0 =\= H mod 2.
+
+Producto
+
+prod([X], X).
+prod([H|T], X) :- prod(T, M) , X is M * H.
+\end{lstlisting}
 
 \newpage
 
@@ -2193,6 +2282,97 @@ Se recibe un vector de números. Se castea cada número de la lista a float para
 El resultado es: 3.
 
 (b) El error de eficiencia está en castear a \texttt{int} la secuencia de \texttt{float}. Es mas eficiente pasarle a \texttt{filter} la secuencia de \texttt{float}, ya que funciona de la misma manera, ahorrandonos muchas operaciones.
+
+\subsection{Ejercicio 7}
+Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(defn agregar-tarea [lista tarea]
+  (conj lista tarea))
+
+(def pendientes ["lavar" "cocinar"])
+(def nuevas-pendientes (agregar-tarea pendientes "estudiar"))
+
+(println pendientes)
+(println nuevas-pendientes)
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] ¿Qué imprime cada línea? Justificar en términos de estructuras de datos persistentes.
+    \item[b)] Si \texttt{pendientes} fuera una lista mutable (como en Python) y \texttt{agregar-tarea} usara \texttt{append} en vez de crear una nueva lista, ¿qué cambiaría en el resultado de la primera línea? Contrastar brevemente ambos enfoques.
+\end{enumerate}
+
+\textbf{Solución:}
+
+(a)
+
+\texttt{["lavar" "cocinar"]}
+
+\texttt{["lavar" "cocinar" "estudiar"]}
+
+Imprime estas dos lista, ya que en Clojure las estructuras de datos son inmutables. Son dos vectores diferentes.
+
+(b)
+
+Imprimiría la lista con el elemento extra \texttt{["lavar" "cocinar" "estudiar"]}, ya que se estaría alterando la instancia de lista, no creando una nueva instancia como hace Clojure.
+
+\subsection{Ejercicio 8}
+
+Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(defn naturales-desde [n]
+  (lazy-seq (cons n (naturales-desde (inc n)))))
+
+(def nats (naturales-desde 0))
+
+(println (take 5 nats))
+(println (take 5 (map #(* % %) (filter even? nats))))
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] ¿Por qué evaluar \texttt{(naturales-desde 0)} no cuelga el programa, a pesar de tratarse de una secuencia infinita?
+
+    Porque la función devuelve una secuancia perezoza: una secuencia que calcula sus elementos solo cuando se necesitan.
+
+    \item[b)] ¿Qué imprime la segunda línea? Explicar cómo \texttt{map} y \texttt{filter} pueden operar sobre una secuencia infinita sin recorrerla por completo.
+
+    Imprime : 
+
+    ( 0 4 16 36 64 )
+
+    Puede operar con estas secuencias, ya que filter y map operan con secuencias perezosas. Take solo 5 elementos de la lazy sequence que devuelve map.
+\end{enumerate}
+
+\subsection{Ejercicio 9}
+Dadas las siguientes dos implementaciones en Clojure:
+
+\begin{lstlisting}
+(defn sumar [n]
+  (if (zero? n)
+    0
+    (+ n (sumar (dec n)))))
+
+(defn sumar-tc [n]
+  (loop [i n acc 0]
+    (if (zero? i)
+      acc
+      (recur (dec i) (+ acc i)))))
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] ¿Qué diferencia hay entre ambas implementaciones en términos de uso de la pila (\textit{stack})? ¿Cuál es apropiada para sumar, por ejemplo, los primeros 10 millones de números naturales? Justificar.
+
+    Diferencias: si la llamada recursiva está en posición de cola (al final) usar \texttt{recur} evita el crecimiento del stack, lo cual lo hace mejor para llamar recursivamente a la función con 10 millones de elementos. Por otro lado, si no se usa recur, el stack crecería en cada llamada recusiva.
+
+    (el loop se usa para no definir un wrapper).
+
+    \item[b)] ¿Por qué no se puede reemplazar directamente la llamada recursiva \texttt{(sumar (dec n))} dentro de \texttt{sumar} por \texttt{(recur (dec n))} sin cambiar la estructura de la función?
+
+    No es porque los datos sean inmutables en Clojure. Hay que cambiar la estructura porque la llamada recursiva no está en tail position (condición necesaria para ejecutar recur). Lo último de la llamada es la suma.
+\end{enumerate}
+
+
 \newpage
 
 \section{Ejercicio de Concurrencia}
@@ -2573,5 +2753,476 @@ Hay varias formas de arreglar esto:
     \end{itemize} 
     \item Creando una variable atómica \texttt{AtomicInteger saldo} e incrementarla usando \texttt{incrementAndGet}.
 \end{itemize}
+
+\subsection{Ejercicio 7}
+Dado el siguiente código Java (se asume que \texttt{Cuenta} tiene métodos \texttt{retirar} y \texttt{depositar}):
+
+\begin{lstlisting}
+static void transferir(Cuenta origen, Cuenta destino, int monto) {
+    synchronized (origen) {
+        synchronized (destino) {
+            origen.retirar(monto);
+            destino.depositar(monto);
+        }
+    }
+}
+
+// Hilo 1:
+transferir(cuentaA, cuentaB, 100);
+// Hilo 2, ejecutando al mismo tiempo:
+transferir(cuentaB, cuentaA, 50);
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] Explicar bajo qué circunstancia este código puede producir un deadlock.
+
+    Puede ocurrir cuando: se lanzan los hilos, el 1 toma CuentaA y el segundo toma CuentaB, y cuando el hilo 1 quiere tomar a CuentaB, el hilo2 la va a tener bloqueada. Lo mismo pasa con el Hilo2 y CuentaA. Entonces, ambos hilos se quedan infinitamente bloqueados.
+
+    \item[b)] Proponer una solución que establezca un orden global de adquisición de locks, usando algún campo propio de \texttt{Cuenta} (por ejemplo, un número de cuenta único) en lugar de depender del orden en que las cuentas llegan como argumentos.
+
+    Una solución es que dentro de transferir, se determine que número de cuenta es mayor (por ejemplo). De esta manera, los parametros pueden llegar de cualquier manera, pero laconcurrencia siempre se hace en el mismo orden.
+\end{enumerate}
+
+\subsection{Ejercicio 8}
+Dado el siguiente código Java:
+
+\begin{lstlisting}
+public class Casilla {
+    private Object paquete;
+    private boolean vacio = true;
+
+    public synchronized void depositar(Object p) throws InterruptedException {
+        if (!vacio) {
+            wait();
+        }
+        paquete = p;
+        vacio = false;
+        notifyAll();
+    }
+
+    public synchronized Object retirar() throws InterruptedException {
+        if (vacio) {
+            wait();
+        }
+        Object p = paquete;
+        paquete = null;
+        vacio = true;
+        notifyAll();
+        return p;
+    }
+}
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] Si hay múltiples hilos productores y múltiples hilos consumidores usando la misma instancia de \texttt{Casilla}, explicar por qué usar \texttt{if} en lugar de \texttt{while} para verificar la condición puede causar un comportamiento incorrecto.
+
+    Porque, en el caso de que exista más de un hilo para retirar y todos 'se despiertan' para agarrar el único paquete que hay, solo un hilo va a tener el paquete de verdad. Todos los otros va a tener null, lo cual es un comportameiento incorrecto.
+
+    Usar while arregla esto: solo sale que ciclo de wait cuando vedaderamente exista un paquete. En cambio, con if, el código sigue despues del if, no vuelve al principio (checkea una vez).
+\end{enumerate}
+
+por la dudas: CopyOnWriteArrayList: arraylist para concurrencia.
+
+\subsection{Ejercicio 9}
+Dado el siguiente código Java:
+
+\begin{lstlisting}
+static long sumar(long[] array, int desde, int hasta) {
+    long suma = 0;
+    for (int i = desde; i < hasta; i++) suma += array[i];
+    return suma;
+}
+
+public static void main(String[] args) throws Exception {
+    long[] datos = new long[1_000_000];
+    // ... llenar datos ...
+
+    ExecutorService executor = Executors.newFixedThreadPool(2);
+    Future<Long> f1 = executor.submit(() -> sumar(datos, 0, 500_000));
+    Future<Long> f2 = executor.submit(() -> sumar(datos, 500_000, 1_000_000));
+
+    long total = f1.get() + f2.get();
+    System.out.println(total);
+    executor.shutdown();
+}
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] ¿Qué ventaja tiene usar un \texttt{ExecutorService} con un pool fijo de hilos, en vez de crear un \texttt{new Thread()} manualmente por cada tarea, especialmente si en vez de 2 partes quisiéramos dividir el array en 1000 partes?
+
+    La ventaja que tiene es que crear un Thread es una operación cara, y si por cada parte queremos crear un Thread, si dividimos en 1000 partes, corremos el riesgo de quedarnos sin recursos o que el rendimiento sea peor. ExecutorService nos salva de esto, ya que reutiliza una cantidad fija de hilos para llevar a cabo una tarea.
+
+    \item[b)] ¿Qué hace exactamente \texttt{f1.get()}? ¿Bloquea al hilo principal? Justificar.
+
+    f.get() obtiene el resultado de la tarea asíncronica que queremos hacer. No bloquea al hilo principal si ya cuenta con el resultado.
+
+    Si no está aun el resultado, bloquea el hilo.
+
+    \item[c)] Si en vez de dividir el trabajo manualmente en 2 partes quisiéramos que el framework decida automáticamente cómo dividirlo recursivamente, ¿qué clase usaríamos en lugar de un \texttt{Callable}, y qué tipo de \texttt{pool} la ejecuta?
+
+    Deberíamos usar la clase ForkJoinPool, que es una implementación de ExecutorService.
+
+    En vez de Callable, debemos usar RecursiveTask usando un ForkJoinPool, en vez de un ExecutorService.
+
+\end{enumerate}
+
+\subsection{Ejercicio 10}
+
+Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(defn crear-contador []
+  (let [n (atom 0)]
+    (fn [] (swap! n inc))))
+
+(def c1 (crear-contador))
+(def c2 (crear-contador))
+
+(println (c1))
+(println (c1))
+(println (c2))
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] ¿Qué imprime cada línea? Explicar el resultado usando el concepto de clausura (\textit{closure}).
+
+    Se imprime:
+
+    1
+
+    2
+
+    1
+
+    (def c1 (crear-contador)) no guarda a crear-contador, sino que guarda lo que devuelve crear-contador (una función anónima que incrementa un átomo inicialmente en 0). Por eso no se reinicia el contador, porque la función solo crear-contador se llama dos veces y se llama a la función anónima que devuelve.
+
+    En crear-contador, la función anónima es una clausura, ya que es una función que usa la variable n, que está definida fuera de dicha función.
+
+    \item[b)] ¿\texttt{c1} y \texttt{c2} comparten el mismo estado? Justificar.
+
+    No comparten el mismo estado, porque son átomos diferentes. Viven en variables distintas.
+\end{enumerate}
+
+
+\subsection{Ejercicio 7: Hilos y candados}
+
+Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(def candado-a (Object.))
+(def candado-b (Object.))
+
+(def hilo1
+  (Thread. (fn []
+    (locking candado-a
+      (println "1: tomo A")
+      (Thread/sleep 100)
+      (locking candado-b
+        (println "1: tomo B"))))))
+
+(def hilo2
+  (Thread. (fn []
+    (locking candado-b
+      (println "2: tomo B")
+      (Thread/sleep 100)
+      (locking candado-a
+        (println "2: tomo A"))))))
+
+(.start hilo1)
+(.start hilo2)
+(.join hilo1)
+(.join hilo2)
+(println "Fin")
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] ¿El programa termina siempre e imprime ``Fin''? Justificar.
+    \item[b)] ¿Qué problema de concurrencia se da acá y cómo se soluciona?
+\end{enumerate}
+
+\textbf{Solución:}
+
+\texttt{start}: lanza hilo.
+
+\texttt{join}: detiene el hilo principal hasta que el hilo termine.
+
+(a)
+
+No siempre el programa termina e imprime fin. Supongamos que \texttt{hilo1} toma \texttt{candado-a} e \texttt{hilo2} toma \texttt{candado-b} casi al mismo tiempo. Cuando \texttt{hilo1} quiera tomar \texttt{candado-b} va a estar tomado por \texttt{hilo2}. Lo mismo le pasa al \texttt{hilo2} con \texttt{candado-a}. Ninguno suelta su candado porque está esperando al otro. Como los \texttt{join} quedan esperando indeterminadamente, nunca se imprime Fin.  
+
+(b)
+
+Estamos ante una situación de \textit{Deadlock}. Una solución es asegurar un orden global para adquirir multiples candados. En este caso, por ejemplo, que \texttt{hilo1} e \texttt{hilo2} primero hagan \texttt{locking} del \texttt{candado-a} y segundo \texttt{locking} del \texttt{candado-b}.
+
+\subsection{Ejercicio 8: Promise}
+Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(defn buscar-usuario [id]
+  (Thread/sleep 2000)
+  {:id id :nombre "Ana"})
+
+(def resultado (promise))
+
+(.start (Thread. (fn []
+  (deliver resultado (buscar-usuario 42)))))
+
+(println "Pidiendo datos...")
+(println "Usuario:" @resultado)
+(println "Fin")
+\end{lstlisting}
+\begin{enumerate}
+    \item[a)] ¿Qué imprime el programa y en qué orden? ¿En qué línea se bloquea el hilo principal, y hasta cuándo? Justificar.
+    \item[b)] ¿Qué pasa al llamar a \texttt{@resultado} dos veces?
+    \item[c)] ¿Qué ocurre si se llama a \texttt{deliver} una segunda vez sobre \texttt{resultado}?
+\end{enumerate}
+
+\begin{itemize}
+    \item (promise) crea una nueva promesa. No crea hilo nuevo. Solo crea un contenedor vacío que vas a poder llenar una única vez (con deliver).
+    \item (deliver p v) asigna el valor v a la promesa p 
+    \item (deref p) o @p bloquea hasta que la promesa tenga un valor y lo devuelve.
+\end{itemize}
+
+\textbf{Solución:}
+
+(a) Imprime:
+
+\begin{lstlisting}
+    Pidiendo datos...
+    Usuario: {:id 42 :nombre "Ana"}
+    Fin
+\end{lstlisting}
+
+Se bloquea en la línea 11, cuando el hilo principal necesita el valor de la promesa. Si no está calculado, detiene el hilo principal hasta que se disponga del resultado.
+
+(b)
+
+Si se llama a \texttt{@resultado} por segunda vez, se va a obtener el resultado inmediatamente, sin necesidad de volver a esperar 2 segundos.
+
+(c)
+
+Si una promise ya tiene un valor asignado, una segunda llamada a deliver no tiene ningún efecto. Es una operación nula. Es decir, sí va a ejecutar la función y esperar dos segundos, pero no va a hacer nada con ese valor.
+
+\subsection{Ejercicio 9: Future}
+Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(defn consultar-precio [producto]
+  (Thread/sleep 1000)
+  (rand-int 100))
+
+(def f1 (future (consultar-precio "A")))
+(def f2 (future (consultar-precio "B")))
+
+(println "Consultas lanzadas")
+(println "Total:" (+ @f1 @f2))
+(println "Total de nuevo:" (+ @f1 @f2))
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] ¿Cuánto tarda aproximadamente en ejecutarse todo el programa? Justificar.
+    \item[b)] Al calcular "Total de nuevo", ¿se vuelve a ejecutar \texttt{consultar-precio}? Justificar.
+    \item[c)] ¿Es determinístico el valor impreso en "Total"? ¿Y que sea el mismo en ambas líneas? Justificar.
+\end{enumerate}
+
+\begin{itemize}
+    \item (future expr) evalúa la expresión en un hilo separado.
+    \item (deref f) o @f bloquea hasta que el resultado esté disponible y lo devuelve.
+\end{itemize}
+
+\textbf{Solución:}
+
+(a)
+
+Tarda aproximadamente 1 segundo en ejecutarse todo el programa. \texttt{f1} y \texttt{f2} están en dos hilos separados, ejecutandose al mismo tiempo. A la hora de querer el resultado de ambos, se va a obtener casi al mismo tiempo.
+
+(b)
+
+No se vuelve a ejecutar. Como ya se calcularon en la línea anterior, solo se accede a esos valores sin ningún cómputo adicional.
+
+(c)
+
+El valor Total no es deterministico. En cada ejecución va a ser diferente, porque se suman dos números aleatorios. Lo que si va a ser igual va a ser el valor de Total y de Total de nuevo en una misma ejecución.
+
+\subsection{Ejercicio 10: Delay}
+\textbf{[1p]} Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(def contador (atom 0))
+
+(def d (delay
+         (swap! contador inc)
+         (println "evaluando delay")
+         42))
+
+(dotimes [_ 5]
+  (future (println "valor:" @d)))
+
+(Thread/sleep 500)
+(println "contador:" @contador)
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] ¿Cuántas veces se imprime ``evaluando delay''? Justificar sabiendo que \texttt{delay} garantiza una única evaluación aun con acceso concurrente.
+    
+    Lo imprime 1 vez. A diferencia de future, delay no lanza hilos (se ejecuta en el mismo). Además, solo se ejecuta cuando hay un @d. A su vez, solo se ejecuta una vez: en la primera ejecución se resuelve, y las otras 4 usan ese resultado.
+
+    \item[b)] ¿Cuál es el valor final de \texttt{contador}? ¿Es determinístico el orden en que se imprimen las 5 líneas "valor: 42"?
+    
+    El valor final es 1: solo hubo una ejecución al swap! que aumenta el contador. No deterministico porque depende del orden de ejecución de los hilos. 
+\end{enumerate}
+
+\subsection{Ejercicio 5: pcalls, pvalues y pmap}
+
+Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(defn f [x]
+  (Thread/sleep 1000)
+  (* x x))
+
+(println (time (doall (map f (range 4)))))
+(println (time (doall (pmap f (range 4)))))
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] Explicar la diferencia de tiempo de ejecución esperada entre ambas líneas.
+
+    map realiza las 4 llamadas a f en el mismo hilo, demorando apriximadamente 4 segundos.
+
+    pmap lanza las 4 llamadas en distintos hilos, llevando a aproximadamente 1 segundo el tiempo de ejecución.
+
+    \item[b)] Aunque las 4 llamadas a \texttt{f} corran en paralelo y puedan terminar en cualquier orden, ¿el vector devuelto por \texttt{pmap} respeta el orden de la colección de entrada? Justificar.
+
+    Si, lo respeta. pmap arma el resultado asociando cada valor calculado con la posición que le corresponde según el índice de la colección de entrada.
+\end{enumerate}
+
+\subsection{Ejercicio 9: Reducers (fork/join)}
+Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(require '[clojure.core.reducers :as r])
+
+(def numeros (vec (range 1 101)))
+
+;; intento de "restar todos los numeros"
+(println (r/fold 10 - - numeros))
+(println (reduce - 0 numeros))
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] Explicar por qué el resultado de la primera línea probablemente no coincide con el de la segunda, a pesar de usar la misma función en ambos casos.
+
+    Es una boludez del lenguaje; + se puede llamar sin argumentos. - no.
+
+    \item[b)] ¿Qué propiedad matemática debe cumplir la función de combinación pasada a \texttt{r/fold} para que el resultado sea consistente sin importar cómo se particione la colección?
+
+    Debería ser asociativo. Caso feliz: suma (4+1)+2=4+(1+2); Con la resta no anda $(4-1)-2 \neq 4-(-1-2)$.
+
+\end{enumerate}
+
+\subsection{Ejercicio 8: Agents}
+\textbf{[1p]} Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(def log (agent []))
+
+(defn registrar [msg]
+  (send log conj msg))
+
+(doseq [i (range 5)]
+  (registrar (str "evento " i)))
+
+(println "despues de enviar:" @log)
+(await log)
+(println "despues de await:" @log)
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] ¿Qué puede imprimir la primera línea? ¿Por qué no se puede asegurar que los 5 \texttt{send} ya se hayan aplicado en ese momento?
+
+    Puede imprimir una lista que puede tener 0, 1, 2, 3, 4 o 5 elementos. No se puede asegurar, porque send manda a cada agente a ejecutar su tarea en un hilo separado y no está garantizado cuantos se llegaron a ejecutar.
+
+    \item[b)] ¿Qué garantiza \texttt{await}? ¿Está garantizado el orden en que se aplican las 5 funciones enviadas al agente? Justificar.
+
+    await garantiza que todos los agentes hallan terminado.
+    
+    Sí, está garantizado. Clojure garantiza que las acciones enviadas a un mismo agente se procesan de a una, secuencialmente, respetando el orden en que fueron enviadas — no hay paralelismo entre sí (aunque corran en un hilo separado del que las envía).
+
+\end{enumerate}
+
+\subsection{Ejercicio 6: Refs \& STM}
+Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(def cuenta-a (ref 100))
+(def cuenta-b (ref 100))
+
+(defn transferir [origen destino monto]
+  (dosync
+    (alter origen - monto)
+    (alter destino + monto)))
+
+(dotimes [_ 50]
+  (.start (Thread. #(transferir cuenta-a cuenta-b 10))))
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] ¿Puede algún otro hilo, en algún momento, leer \texttt{@cuenta-a} y \texttt{@cuenta-b} tal que su suma no sea 200? Justificar en términos de aislamiento de transacciones (STM).
+
+    No: por el aislamiento de STM, ningún otro hilo puede ver un estado intermedio de la transacción. Siempre ve el estado de antes (ambas en 100) o el de después (90/110) — nunca uno a mitad de camino.
+
+    \item[b)] ¿Qué pasa si dos hilos ejecutan su \texttt{dosync} concurrentemente y ambos intentan modificar las mismas refs? Explicar el mecanismo de reintento (\textit{retry}) de Clojure.
+
+    El STM de Clojure no usa locks (no hace esperar a un hilo antes de actuar). Es optimista: los dos hilos corren su transacción en paralelo sin pedir permiso; recién al querer comitear, Clojure chequea si hubo conflicto. Si lo hay, el que pierde descarta su trabajo y reintenta desde cero con los valores actualizados.
+
+\end{enumerate}
+
+
+\subsection{Ejercicio}
+
+Dado el siguiente código Clojure:
+
+\begin{lstlisting}
+(def contador (atom 0))
+
+(defn incrementar-y-sumar [x]
+  (swap! contador inc)
+  (+ x @contador))
+
+(defn duplicar [x]
+  (* x 2))
+\end{lstlisting}
+
+\begin{enumerate}
+    \item[a)] ¿Cuál de las dos funciones es pura? Justificar usando los dos criterios de función pura vistos en clase.
+    \item[b)] ¿Es \texttt{incrementar-y-sumar} referencialmente transparente? Dar un ejemplo concreto de un programa donde reemplazar una llamada a esta función por su valor de retorno cambie el comportamiento observable.
+\end{enumerate}
+
+(a)
+
+incrementar-y-sumar es impura por el uso de swap! el cual causa un efecto colateral: modificar el valor del átomo.
+
+duplicar es pura, ya que solo multiplica por 2 un número.
+
+(b)
+
+No lo es. Las funciones puras son referenciamente transparantes (que sucede cuando una expresión puede ser reemplazada por su valor sin cambiar el comportamiento del programa). Como no es una función pura, no es RT.
+
+\texttt{;; Versión original: dos llamadas separadas}
+
+\texttt{(println (+ (incrementar-y-sumar 1) (incrementar-y-sumar 1)))}
+
+Devuelve: 2 + 3 = 5
+
+\texttt{;; "Optimización" válida si fuera RT: computo una vez y reuso el valor}
+
+\texttt{(let [v (incrementar-y-sumar 1)]}
+
+\texttt{(println (+ v v)))}
+
+Devuelve: 2 + 2 = 4
+
+
 
 \end{document}
